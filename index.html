@@ -50,10 +50,10 @@ tfoot td{background:#e2e8f0;font-weight:700}
   <div class="topbar-in">
     <div class="brand">🔧 System Laporan Workshop</div>
     <div class="tabs">
-      <button class="tab-btn active" onclick="bukaTab('harian',this)">📅 Laporan Harian</button>
-      <button class="tab-btn" onclick="bukaTab('umur',this)">🛞 Rekap Umur Ban (SN)</button>
-      <button class="tab-btn" onclick="bukaTab('analisaTab',this)">📊 Analisa Merk &amp; Unit</button>
-      <button class="tab-btn" onclick="bukaTab('mekanikTab',this)">👷 Aktivitas Mekanik</button>
+      <button type="button" class="tab-btn active" onclick="bukaTab('harian',this)">📅 Laporan Harian</button>
+      <button type="button" class="tab-btn" onclick="bukaTab('umur',this)">🛞 Rekap Umur Ban (SN)</button>
+      <button type="button" class="tab-btn" onclick="bukaTab('analisaTab',this)">📊 Analisa Merk &amp; Unit</button>
+      <button type="button" class="tab-btn" onclick="bukaTab('mekanikTab',this)">👷 Aktivitas Mekanik</button>
     </div>
   </div>
 </div>
@@ -113,7 +113,7 @@ tfoot td{background:#e2e8f0;font-weight:700}
           <option value="R6">R6 (Belakang Kanan Luar)</option>
         </select>
       </div>
-      <div class="tbl-box"><table><thead><tr><th>No</th><th>Tanggal</th><th>Aktivitas</th><th>Mekanik</th><th>Unit</th><th>Posisi</th><th>Merk</th><th>SN Ban</th><th>KM/HM Unit</th><th>Status</th><th>Hasil</th><th>Ket. Lepas</th><th>Aksi</th></tr></thead><tbody id="tbHarian"></tbody></table></div>
+      <div class="tbl-box" id="boxHarian"></div>
     </div>
   </div>
 
@@ -125,7 +125,7 @@ tfoot td{background:#e2e8f0;font-weight:700}
         <select id="qStsBan" onchange="renderAll()"><option value="">Semua Kondisi</option><option value="TERPASANG">MASIH TERPASANG</option><option value="SELESAI">SUDAH DILEPAS</option></select>
         <button type="button" class="btn btn-green" onclick="csvUmur()">Download Excel Umur Ban</button>
       </div>
-      <div class="tbl-box"><table><thead><tr><th>No</th><th>SN Ban</th><th>Merk</th><th>Unit</th><th>Posisi</th><th>Tgl Pasang</th><th>KM Pasang</th><th>Tgl Lepas</th><th>KM Lepas</th><th>Total Hari</th><th>Total KM / HM</th><th>Status Akhir</th><th>Ket. Lepas</th></tr></thead><tbody id="tbUmur"></tbody></table></div>
+      <div class="tbl-box" id="boxUmur"></div>
     </div>
   </div>
 
@@ -136,6 +136,18 @@ tfoot td{background:#e2e8f0;font-weight:700}
         <div><label>Dari Tanggal Lepas</label><input type="date" id="aTgl1" onchange="renderAll()"></div>
         <div><label>Sampai Tanggal Lepas</label><input type="date" id="aTgl2" onchange="renderAll()"></div>
         <div><label>Status Akhir</label><select id="aKet" onchange="renderAll()"><option value="SCRAP">SCRAP</option><option value="">SEMUA STATUS LEPAS</option><option value="REPAIR">REPAIR</option></select></div>
+        <div><label>Posisi Ban</label><select id="aPos" onchange="renderAll()"><option value="">SEMUA (FR &amp; RR)</option><option value="DEPAN">DEPAN (FR)</option><option value="BELAKANG">BELAKANG (RR)</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>1. Rekapitulasi Pemakaian Per Merk Ban</h2>
+      <div class="tbl-box" id="boxMerkAnalisa"></div>
+    </div>
+    <div class="card">
+      <h2>2. Pengecekan Lifetime Per Unit</h2>
+      <div class="filters"><input type="text" id="qUnitAnalisa" placeholder="Cari No. Unit..." onkeyup="renderAll()"></div>
+      <div class="tbl-box" id="boxUnitAnalisa"></div>
+    </div>
 
 ---
 
@@ -153,6 +165,18 @@ const DAFTAR_ALASAN_BAKU=new Array(
   'TAPAK 0 MM','TAPAK TIPIS','TERKENA BATU','TIDAK ADA KETERANGAN','TIDAK ADA LAPORAN',
   'TREAD CUT','TREAD RUSAK, SIDEWALL CUT','UNTUK BAN STORING','WORN OUT'
 );
+
+function buatTabel(boxId,headers){
+  const box=document.getElementById(boxId);
+  box.innerHTML='';
+  const tbl=document.createElement('table');
+  const thead=tbl.createTHead();
+  const hr=thead.insertRow();
+  headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.appendChild(th);});
+  const tbody=tbl.createTBody();
+  box.appendChild(tbl);
+  return {tbl:tbl,tbody:tbody};
+}
 
 function bukaTab(id,btn){
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hide'));
@@ -274,7 +298,7 @@ function renderAll(){
   document.getElementById('cPas').textContent=fil.filter(d=>d.aktivitas==='PASANG').length;
   document.getElementById('cLep').textContent=fil.filter(d=>d.aktivitas==='LEPAS').length;
 
-  const tb=document.getElementById('tbHarian');tb.innerHTML='';
+  const tb=buatTabel('boxHarian',new Array('No','Tanggal','Aktivitas','Mekanik','Unit','Posisi','Merk','SN Ban','KM/HM Unit','Status','Hasil','Ket. Lepas','Aksi')).tbody;
   if(!fil.length){const c=tb.insertRow().insertCell();c.colSpan=13;c.style.textAlign='center';c.textContent='Belum ada data.';}
   fil.forEach((d,i)=>{
     const r=tb.insertRow();
@@ -291,7 +315,7 @@ function renderAll(){
   const qSn=document.getElementById('qSn').value.toLowerCase();
   const qSts=document.getElementById('qStsBan').value;
   const um=semuaUmur.filter(u=>(new Array(u.sn,u.merk,u.unit,u.ketL).some(v=>String(v).toLowerCase().includes(qSn)))&&(!qSts||(qSts==='SELESAI'?u.selesai:!u.selesai)));
-  const tbU=document.getElementById('tbUmur');tbU.innerHTML='';
+  const tbU=buatTabel('boxUmur',new Array('No','SN Ban','Merk','Unit','Posisi','Tgl Pasang','KM Pasang','Tgl Lepas','KM Lepas','Total Hari','Total KM / HM','Status Akhir','Ket. Lepas')).tbody;
   if(!um.length){const c=tbU.insertRow().insertCell();c.colSpan=13;c.style.textAlign='center';c.textContent='Belum ada data SN Ban.';}
   um.forEach((u,i)=>{
     const r=tbU.insertRow();
@@ -310,19 +334,20 @@ function renderAll(){
     if(!mMap[u.merk])mMap[u.merk]={qty:0,kms:new Array(),haris:new Array()};
     mMap[u.merk].qty++;mMap[u.merk].kms.push(u.totKm);mMap[u.merk].haris.push(u.hari);
   });
-  const tbMA=document.getElementById('tbMerkAnalisa');const tfMA=document.getElementById('tfMerkAnalisa');
-  tbMA.innerHTML='';tfMA.innerHTML='';
+  const mObj=buatTabel('boxMerkAnalisa',new Array('No','Merk Ban','Qty','Low Lifetime (Min KM)','Peak Lifetime (Max KM)','Rata-rata Lifetime (KM)','Rata-rata Hari'));
+  const tbMA=mObj.tbody;
   const merkEntries=Object.entries(mMap).sort((a,b)=>b.at(1).qty-a.at(1).qty);
   if(!merkEntries.length){const c=tbMA.insertRow().insertCell();c.colSpan=7;c.style.textAlign='center';c.textContent='Tidak ada data sesuai filter periode/status.';}
   else{
     let allKms=new Array(),allHaris=new Array(),totQty=0;
-    merkEntries.forEach(([mk,v],i)=>{
-      const low=Math.min(...v.kms),peak=Math.max(...v.kms),avgKm=Math.round(v.kms.reduce((a,b)=>a+b,0)/v.qty),avgHr=Math.round(v.haris.reduce((a,b)=>a+b,0)/v.qty);
-      totQty+=v.qty;allKms=allKms.concat(v.kms);allHaris=allHaris.concat(v.haris);
-      const r=tbMA.insertRow();
-      new Array(i+1,mk,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id-ID')+' KM',avgKm.toLocaleString('id-ID')+' KM',avgHr+' Hari').forEach(val=>{r.insertCell().textContent=val;});
-    });
-    const rf=tfMA.insertRow();new Array('','TOTAL KESELURUHAN',totQty,Math.min(...allKms).toLocaleString('id-ID')+' KM',Math.max(...allKms).toLocaleString('id-ID')+' KM',Math.round(allKms.reduce((a,b)=>a+b,0)/totQty).toLocaleString('id-ID')+' KM',Math.round(allHaris.reduce((a,b)=>a+b,0)/totQty)+' Hari').forEach(val=>{rf.insertCell().textContent=val;});
+    merkEntries.forEach(([mk,v],i)=>{const low=Math.min(...v.kms),peak=Math.max(...v.kms),avgKm=Math.round(v.kms.reduce((a,b)=>a+b,0)/v.qty),avgHr=Math.round(v.haris.reduce((a,b)=>a+b,0)/v.qty);
+totQty+=v.qty;allKms=allKms.concat(v.kms);allHaris=allHaris.concat(v.haris);
+const r=tbMA.insertRow();
+new Array(i+1,mk,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id-ID')+' KM',avgKm.toLocaleString('id-ID')+' KM',avgHr+' Hari').forEach(val=>{r.insertCell().textContent=val;});
+});
+const tfoot=mObj.tbl.createTFoot();
+const rf=tfoot.insertRow();
+new Array('','TOTAL KESELURUHAN',totQty,Math.min(...allKms).toLocaleString('id-ID')+' KM',Math.max(...allKms).toLocaleString('id-ID')+' KM',Math.round(allKms.reduce((a,b)=>a+b,0)/totQty).toLocaleString('id-ID')+' KM',Math.round(allHaris.reduce((a,b)=>a+b,0)/totQty)+' Hari').forEach(val=>{rf.insertCell().textContent=val;});
 }
 const qU=document.getElementById('qUnitAnalisa').value.toLowerCase();
 const uMap={};
@@ -330,7 +355,7 @@ dataLepas.filter(u=>u.unit.toLowerCase().includes(qU)).forEach(u=>{
 if(!uMap[u.unit])uMap[u.unit]={qty:0,kms:new Array()};
 uMap[u.unit].qty++;uMap[u.unit].kms.push(u.totKm);
 });
-const tbUA=document.getElementById('tbUnitAnalisa');tbUA.innerHTML='';
+const tbUA=buatTabel('boxUnitAnalisa',new Array('No','No. Unit','Qty Ban','Low Lifetime (Min KM)','Peak Lifetime (Max KM)','Rata-rata Lifetime (KM)','Total KM Ban')).tbody;
 const unitEntries=Object.entries(uMap).sort((a,b)=>a.at(0).localeCompare(b.at(0)));
 if(!unitEntries.length){const c=tbUA.insertRow().insertCell();c.colSpan=7;c.style.textAlign='center';c.textContent='Belum ada data unit.';}
 unitEntries.forEach(([un,v],i)=>{
@@ -340,7 +365,7 @@ new Array(i+1,un,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id
 });
 const mekMap={};
 db.forEach(d=>{if(!d.mekanik)return;if(!mekMap[d.mekanik])mekMap[d.mekanik]={p:0,l:0};if(d.aktivitas==='PASANG')mekMap[d.mekanik].p++;else if(d.aktivitas==='LEPAS')mekMap[d.mekanik].l++;});
-const tbM=document.getElementById('tbMek');tbM.innerHTML='';
+const tbM=buatTabel('boxMek',new Array('No','Nama Mekanik','Total Pasang','Total Lepas','Total Pekerjaan')).tbody;
 Object.entries(mekMap).forEach(([nama,v],i)=>{
 const r=tbM.insertRow();new Array(i+1,nama,v.p,v.l,v.p+v.l).forEach(val=>{r.insertCell().textContent=val;});
 });
@@ -357,4 +382,7 @@ function csvUmur(){
 const u=hitungUmur();if(!u.length)return alert('Data SN kosong!');
 dlCsv('Rekap_Umur_Ban_'+new Date().toISOString().slice(0,10)+'.csv',new Array('SN_BAN','MERK','UNIT','POSISI','TGL_PASANG','KM_PASANG','TGL_LEPAS','KM_LEPAS','TOTAL_HARI','TOTAL_KM','STATUS_AKHIR','KET_LEPAS'),u.map(x=>new Array(x.sn,x.merk,x.unit,x.pos,x.tglP,x.kmP,x.tglL||'TERPASANG',x.kmL,x.hari,x.totKm,x.ket,x.ketL)));
 }
-renderAll();
+renderAll();</script>
+<div class="footer">&copy; 2026 Rita Yuan. All rights reserved.</div>
+</body>
+</html>

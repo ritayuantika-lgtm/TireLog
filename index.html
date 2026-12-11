@@ -59,7 +59,6 @@ tfoot td{background:#e2e8f0;font-weight:700}
 </div>
 
 <div class="wrap">
-  <!-- TAB 1: LAPORAN HARIAN -->
   <div id="harian" class="tab-panel">
     <div class="card">
       <h2>Input Pemakaian Ban (Pasang / Lepas)</h2>
@@ -118,7 +117,6 @@ tfoot td{background:#e2e8f0;font-weight:700}
     </div>
   </div>
 
-  <!-- TAB 2: REKAP UMUR BAN -->
   <div id="umur" class="tab-panel hide">
     <div class="card">
       <h2>Rekap Umur Ban (Otomatis Hitung Total Hari &amp; Total KM)</h2>
@@ -131,7 +129,6 @@ tfoot td{background:#e2e8f0;font-weight:700}
     </div>
   </div>
 
-  <!-- TAB 3: ANALISA MERK & UNIT -->
   <div id="analisaTab" class="tab-panel hide">
     <div class="card">
       <h2>Filter Periode &amp; Kriteria Analisa</h2>
@@ -139,22 +136,23 @@ tfoot td{background:#e2e8f0;font-weight:700}
         <div><label>Dari Tanggal Lepas</label><input type="date" id="aTgl1" onchange="renderAll()"></div>
         <div><label>Sampai Tanggal Lepas</label><input type="date" id="aTgl2" onchange="renderAll()"></div>
         <div><label>Status Akhir</label><select id="aKet" onchange="renderAll()"><option value="SCRAP">SCRAP</option><option value="">SEMUA STATUS LEPAS</option><option value="REPAIR">REPAIR</option></select></div>
+
 ---
 
-#### Bagian 2 (Salin dan tempel tepat di bawah `</div>` terakhir Bagian 1)
+#### Bagian 2 (Salin dan tempel tepat di bawah baris `<div class="footer">...</div>` di atas)
 ```html
 <script>
 document.getElementById('tgl').valueAsDate=new Date();
-let db=JSON.parse(localStorage.getItem('dataWorkshopOffline'))||[];
+let db=JSON.parse(localStorage.getItem('dataWorkshopOffline'))||new Array();
 
-const DAFTAR_ALASAN_BAKU=[
+const DAFTAR_ALASAN_BAKU=new Array(
   'BOCOR','DIKANIBAL','HALUS','INNER LINNER CRACK','KANIBAL','KAWAT KELUAR',
   'KEBAKAR KENA KAMPAS','KENA BAK','LEAKING WORN OUT','MELEDAK','MENGELEMBUNG',
   'MENGELUPAS','PECAH KARENA TIEROD','ROBEK SIDE WHEEL','ROBEK SIDE WHEEL DAN TAPAK BOCOR',
   'ROTASI','SHOULDER CUT','SIDEWALL CUT','SIDEWALL CUT TERKENA TIE ROD','SOBEK',
   'TAPAK 0 MM','TAPAK TIPIS','TERKENA BATU','TIDAK ADA KETERANGAN','TIDAK ADA LAPORAN',
   'TREAD CUT','TREAD RUSAK, SIDEWALL CUT','UNTUK BAN STORING','WORN OUT'
-];
+);
 
 function bukaTab(id,btn){
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hide'));
@@ -202,7 +200,7 @@ function hapus(id){
 }
 
 function importCsv(e){
-  const file=e.target.files[0];if(!file)return;
+  const file=e.target.files.item(0);if(!file)return;
   const reader=new FileReader();
   reader.onload=function(ev){
     const lines=ev.target.result.split(/\r?\n/).filter(l=>l.trim());
@@ -210,17 +208,17 @@ function importCsv(e){
     lines.forEach((line,idx)=>{
       const sep=line.includes(';')?';':',';
       const c=line.split(sep).map(x=>x.replace(/^"|"$/g,'').trim());
-      if(idx===0&&c[0].toUpperCase().includes('TANGGAL'))return;
+      if(idx===0&&c.at(0).toUpperCase().includes('TANGGAL'))return;
       if(c.length>=8){
-        const pos=c[5]||'-';
-        const fr=c[4]||(pos.startsWith('F')?'DEPAN':(pos.startsWith('R')?'BELAKANG':'SPARE'));
+        const pos=c.at(5)||'-';
+        const fr=c.at(4)||(pos.startsWith('F')?'DEPAN':(pos.startsWith('R')?'BELAKANG':'SPARE'));
         db.push({
-          id:Date.now()+idx,tanggal:c[0],aktivitas:(c[1]||'PASANG').toUpperCase(),
-          mekanik:(c[2]||'-').toUpperCase(),unit:(c[3]||'-').toUpperCase(),
-          frRr:fr.toUpperCase(),posisi:pos,merk:(c[6]||'-').toUpperCase(),
-          snBan:(c[7]||'-').toUpperCase(),km:Number(String(c[8]||'0').replace(/\D/g,''))||0,
-          status:(c[9]||'BARU').toUpperCase(),keterangan:(c[10]||'RUNNING').toUpperCase(),
-          ketLepas:(c[11]||'-').toUpperCase()
+          id:Date.now()+idx,tanggal:c.at(0),aktivitas:(c.at(1)||'PASANG').toUpperCase(),
+          mekanik:(c.at(2)||'-').toUpperCase(),unit:(c.at(3)||'-').toUpperCase(),
+          frRr:fr.toUpperCase(),posisi:pos,merk:(c.at(6)||'-').toUpperCase(),
+          snBan:(c.at(7)||'-').toUpperCase(),km:Number(String(c.at(8)||'0').replace(/\D/g,''))||0,
+          status:(c.at(9)||'BARU').toUpperCase(),keterangan:(c.at(10)||'RUNNING').toUpperCase(),
+          ketLepas:(c.at(11)||'-').toUpperCase()
         });
         masuk++;
       }
@@ -234,7 +232,7 @@ function importCsv(e){
 
 function hitungUmur(){
   const map={};
-  [...db].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
+  Array.from(db).sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
     if(!d.snBan||d.snBan==='-')return;
     if(!map[d.snBan])map[d.snBan]={sn:d.snBan,merk:d.merk,unit:d.unit,frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
     if(d.aktivitas==='PASANG'){map[d.snBan].tglP=d.tanggal;map[d.snBan].kmP=d.km;map[d.snBan].unit=d.unit;map[d.snBan].frRr=d.frRr||'-';map[d.snBan].pos=d.posisi;map[d.snBan].tglL='';map[d.snBan].kmL=0;map[d.snBan].ket='RUNNING';map[d.snBan].ketL='-';}
@@ -245,19 +243,24 @@ function hitungUmur(){
     const akhirTgl=r.tglL||hariIni;
     const hari=r.tglP?Math.max(0,Math.round((new Date(akhirTgl)-new Date(r.tglP))/86400000)):0;
     const totKm=(r.tglL&&r.kmL>=r.kmP)?(r.kmL-r.kmP):0;
-    return{...r,hari,totKm,selesai:Boolean(r.tglL)};
+    return Object.assign({},r,{hari:hari,totKm:totKm,selesai:Boolean(r.tglL)});
   });
 }
 
 function renderAll(){
-  ['dlMek','dlUnit','dlMerk','dlSn'].forEach((id,i)=>{
-    const k=['mekanik','unit','merk','snBan'][i];
+  const listIds=new Array('dlMek','dlUnit','dlMerk','dlSn');
+  const listKeys=new Array('mekanik','unit','merk','snBan');
+  listIds.forEach((id,i)=>{
+    const k=listKeys.at(i);
     const dl=document.getElementById(id);dl.innerHTML='';
-    [...new Set(db.map(d=>d[k]).filter(v=>v&&v!=='-'))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o);});
+    Array.from(new Set(db.map(d=>d[k]).filter(v=>v&&v!=='-'))).sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o);});
   });
 
   const dlKl=document.getElementById('dlKetLepas');dlKl.innerHTML='';
-  [...new Set([...DAFTAR_ALASAN_BAKU,...db.map(d=>d.ketLepas).filter(v=>v&&v!=='-')])].sort().forEach(v=>{const o=document.createElement('option');o.value=v;dlKl.appendChild(o);});
+  const gabunganAlasan=DAFTAR_ALASAN_BAKU.concat(db.map(d=>d.ketLepas).filter(v=>v&&v!=='-'));
+  Array.from(new Set(gabunganAlasan)).sort().forEach(v=>{
+    const o=document.createElement('option');o.value=v;dlKl.appendChild(o);
+  });
 
   const q=document.getElementById('qCari').value.toLowerCase();
   const qa=document.getElementById('qAkt').value;
@@ -275,7 +278,8 @@ function renderAll(){
   if(!fil.length){const c=tb.insertRow().insertCell();c.colSpan=13;c.style.textAlign='center';c.textContent='Belum ada data.';}
   fil.forEach((d,i)=>{
     const r=tb.insertRow();
-    [i+1,d.tanggal,d.aktivitas,d.mekanik,d.unit,d.posisi,d.merk,d.snBan,d.km.toLocaleString('id-ID'),d.status,d.keterangan,d.ketLepas||'-',''].forEach((val,ci)=>{
+    const rowVals=new Array(i+1,d.tanggal,d.aktivitas,d.mekanik,d.unit,d.posisi,d.merk,d.snBan,d.km.toLocaleString('id-ID'),d.status,d.keterangan,d.ketLepas||'-','');
+    rowVals.forEach((val,ci)=>{
       const c=r.insertCell();
       if(ci===2){const s=document.createElement('span');s.className='tag '+(val==='PASANG'?'t-pas':'t-lep');s.textContent=val;c.appendChild(s);}
       else if(ci===12){const b=document.createElement('button');b.className='btn-red';b.textContent='Hapus';b.onclick=()=>hapus(d.id);c.appendChild(b);}
@@ -286,15 +290,15 @@ function renderAll(){
   const semuaUmur=hitungUmur();
   const qSn=document.getElementById('qSn').value.toLowerCase();
   const qSts=document.getElementById('qStsBan').value;
-  const um=semuaUmur.filter(u=>([u.sn,u.merk,u.unit,u.ketL].some(v=>String(v).toLowerCase().includes(qSn)))&&(!qSts||(qSts==='SELESAI'?u.selesai:!u.selesai)));
+  const um=semuaUmur.filter(u=>(new Array(u.sn,u.merk,u.unit,u.ketL).some(v=>String(v).toLowerCase().includes(qSn)))&&(!qSts||(qSts==='SELESAI'?u.selesai:!u.selesai)));
   const tbU=document.getElementById('tbUmur');tbU.innerHTML='';
   if(!um.length){const c=tbU.insertRow().insertCell();c.colSpan=13;c.style.textAlign='center';c.textContent='Belum ada data SN Ban.';}
   um.forEach((u,i)=>{
     const r=tbU.insertRow();
-    [i+1,u.sn,u.merk,u.unit,u.pos,u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Masih Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL].forEach(v=>{r.insertCell().textContent=v;});
+    const uVals=new Array(i+1,u.sn,u.merk,u.unit,u.pos,u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Masih Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL);
+    uVals.forEach(v=>{r.insertCell().textContent=v;});
   });
 
-  // ANALISA MERK & UNIT
   const t1=document.getElementById('aTgl1').value;
   const t2=document.getElementById('aTgl2').value;
   const aKet=document.getElementById('aKet').value;
@@ -303,43 +307,42 @@ function renderAll(){
 
   const mMap={};
   dataLepas.forEach(u=>{
-    if(!mMap[u.merk])mMap[u.merk]={qty:0,kms:[],haris:[]};
+    if(!mMap[u.merk])mMap[u.merk]={qty:0,kms:new Array(),haris:new Array()};
     mMap[u.merk].qty++;mMap[u.merk].kms.push(u.totKm);mMap[u.merk].haris.push(u.hari);
   });
   const tbMA=document.getElementById('tbMerkAnalisa');const tfMA=document.getElementById('tfMerkAnalisa');
   tbMA.innerHTML='';tfMA.innerHTML='';
-  const merkEntries=Object.entries(mMap).sort((a,b)=>b[1].qty-a[1].qty);
+  const merkEntries=Object.entries(mMap).sort((a,b)=>b.at(1).qty-a.at(1).qty);
   if(!merkEntries.length){const c=tbMA.insertRow().insertCell();c.colSpan=7;c.style.textAlign='center';c.textContent='Tidak ada data sesuai filter periode/status.';}
   else{
-    let allKms=[],allHaris=[],totQty=0;
+    let allKms=new Array(),allHaris=new Array(),totQty=0;
     merkEntries.forEach(([mk,v],i)=>{
       const low=Math.min(...v.kms),peak=Math.max(...v.kms),avgKm=Math.round(v.kms.reduce((a,b)=>a+b,0)/v.qty),avgHr=Math.round(v.haris.reduce((a,b)=>a+b,0)/v.qty);
-      totQty+=v.qty;allKms.push(...v.kms);allHaris.push(...v.haris);
+      totQty+=v.qty;allKms=allKms.concat(v.kms);allHaris=allHaris.concat(v.haris);
       const r=tbMA.insertRow();
-      [i+1,mk,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id-ID')+' KM',avgKm.toLocaleString('id-ID')+' KM',avgHr+' Hari'].forEach(val=>{r.insertCell().textContent=val;});
+      new Array(i+1,mk,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id-ID')+' KM',avgKm.toLocaleString('id-ID')+' KM',avgHr+' Hari').forEach(val=>{r.insertCell().textContent=val;});
     });
-    const rf=tfMA.insertRow();
-    ['','TOTAL KESELURUHAN',totQty,Math.min(...allKms).toLocaleString('id-ID')+' KM',Math.max(...allKms).toLocaleString('id-ID')+' KM',Math.round(allKms.reduce((a,b)=>a+b,0)/totQty).toLocaleString('id-ID')+' KM',Math.round(allHaris.reduce((a,b)=>a+b,0)/totQty)+' Hari'].forEach(val=>{rf.insertCell().textContent=val;});
-  }
-
-  const qU=document.getElementById('qUnitAnalisa').value.toLowerCase();
-  const uMap={};
-  dataLepas.filter(u=>u.unit.toLowerCase().includes(qU)).forEach(u=>{
-    if(!uMap[u.unit])uMap[u.unit]={qty:0,kms:[]};
-    uMap[u.unit].qty++;uMap[u.unit].kms.push(u.totKm);
-  });const tbUA=document.getElementById('tbUnitAnalisa');tbUA.innerHTML='';
-const unitEntries=Object.entries(uMap).sort((a,b)=>a[0].localeCompare(b[0]));
+    const rf=tfMA.insertRow();new Array('','TOTAL KESELURUHAN',totQty,Math.min(...allKms).toLocaleString('id-ID')+' KM',Math.max(...allKms).toLocaleString('id-ID')+' KM',Math.round(allKms.reduce((a,b)=>a+b,0)/totQty).toLocaleString('id-ID')+' KM',Math.round(allHaris.reduce((a,b)=>a+b,0)/totQty)+' Hari').forEach(val=>{rf.insertCell().textContent=val;});
+}
+const qU=document.getElementById('qUnitAnalisa').value.toLowerCase();
+const uMap={};
+dataLepas.filter(u=>u.unit.toLowerCase().includes(qU)).forEach(u=>{
+if(!uMap[u.unit])uMap[u.unit]={qty:0,kms:new Array()};
+uMap[u.unit].qty++;uMap[u.unit].kms.push(u.totKm);
+});
+const tbUA=document.getElementById('tbUnitAnalisa');tbUA.innerHTML='';
+const unitEntries=Object.entries(uMap).sort((a,b)=>a.at(0).localeCompare(b.at(0)));
 if(!unitEntries.length){const c=tbUA.insertRow().insertCell();c.colSpan=7;c.style.textAlign='center';c.textContent='Belum ada data unit.';}
 unitEntries.forEach(([un,v],i)=>{
 const low=Math.min(...v.kms),peak=Math.max(...v.kms),tot=v.kms.reduce((a,b)=>a+b,0),avg=Math.round(tot/v.qty);
 const r=tbUA.insertRow();
-[i+1,un,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id-ID')+' KM',avg.toLocaleString('id-ID')+' KM',tot.toLocaleString('id-ID')+' KM'].forEach(val=>{r.insertCell().textContent=val;});
+new Array(i+1,un,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id-ID')+' KM',avg.toLocaleString('id-ID')+' KM',tot.toLocaleString('id-ID')+' KM').forEach(val=>{r.insertCell().textContent=val;});
 });
 const mekMap={};
 db.forEach(d=>{if(!d.mekanik)return;if(!mekMap[d.mekanik])mekMap[d.mekanik]={p:0,l:0};if(d.aktivitas==='PASANG')mekMap[d.mekanik].p++;else if(d.aktivitas==='LEPAS')mekMap[d.mekanik].l++;});
 const tbM=document.getElementById('tbMek');tbM.innerHTML='';
 Object.entries(mekMap).forEach(([nama,v],i)=>{
-const r=tbM.insertRow();[i+1,nama,v.p,v.l,v.p+v.l].forEach(val=>{r.insertCell().textContent=val;});
+const r=tbM.insertRow();new Array(i+1,nama,v.p,v.l,v.p+v.l).forEach(val=>{r.insertCell().textContent=val;});
 });
 }
 function dlCsv(nama,hdr,rows){
@@ -348,10 +351,10 @@ const a=document.createElement('a');a.href=encodeURI(csv);a.download=nama;docume
 }
 function csvHarian(){
 if(!db.length)return alert('Data kosong!');
-dlCsv('Laporan_Harian_'+new Date().toISOString().slice(0,10)+'.csv',['TANGGAL','AKTIVITAS','MEKANIK','UNIT','FR_RR','POSISI','MERK','SN_BAN','KM_UNIT','STATUS','HASIL','KET_LEPAS'],db.map(d=>[d.tanggal,d.aktivitas,d.mekanik,d.unit,d.frRr,d.posisi,d.merk,d.snBan,d.km,d.status,d.keterangan,d.ketLepas||'-']));
+dlCsv('Laporan_Harian_'+new Date().toISOString().slice(0,10)+'.csv',new Array('TANGGAL','AKTIVITAS','MEKANIK','UNIT','FR_RR','POSISI','MERK','SN_BAN','KM_UNIT','STATUS','HASIL','KET_LEPAS'),db.map(d=>new Array(d.tanggal,d.aktivitas,d.mekanik,d.unit,d.frRr,d.posisi,d.merk,d.snBan,d.km,d.status,d.keterangan,d.ketLepas||'-')));
 }
 function csvUmur(){
 const u=hitungUmur();if(!u.length)return alert('Data SN kosong!');
-dlCsv('Rekap_Umur_Ban_'+new Date().toISOString().slice(0,10)+'.csv',['SN_BAN','MERK','UNIT','POSISI','TGL_PASANG','KM_PASANG','TGL_LEPAS','KM_LEPAS','TOTAL_HARI','TOTAL_KM','STATUS_AKHIR','KET_LEPAS'],u.map(x=>[x.sn,x.merk,x.unit,x.pos,x.tglP,x.kmP,x.tglL||'TERPASANG',x.kmL,x.hari,x.totKm,x.ket,x.ketL]));
+dlCsv('Rekap_Umur_Ban_'+new Date().toISOString().slice(0,10)+'.csv',new Array('SN_BAN','MERK','UNIT','POSISI','TGL_PASANG','KM_PASANG','TGL_LEPAS','KM_LEPAS','TOTAL_HARI','TOTAL_KM','STATUS_AKHIR','KET_LEPAS'),u.map(x=>new Array(x.sn,x.merk,x.unit,x.pos,x.tglP,x.kmP,x.tglL||'TERPASANG',x.kmL,x.hari,x.totKm,x.ket,x.ketL)));
 }
 renderAll();

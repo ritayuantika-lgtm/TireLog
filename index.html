@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f172a">
-<title>TireLog System</title><link rel="icon" type="image/jpeg" href="TIRE%20LOGO.jpg">
+<title>System Laporan Workshop</title>
+<link rel="icon" type="image/jpeg" href="TIRE%20LOGO.jpg">
 <link rel="apple-touch-icon" href="TIRE%20LOGO.jpg">
 <style>
 :root{--navy:#0f172a;--blue:#2563eb;--bg:#f1f5f9;--card:#fff;--txt:#1e293b;--bdr:#cbd5e1}
@@ -13,7 +14,8 @@
 body{margin:0;background:var(--bg);color:var(--txt)}
 .topbar{background:var(--navy);color:#fff;padding:14px 20px}
 .topbar-in{max-width:96%;margin:0 auto}
-.brand{font-size:1.2rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.brand{font-size:1.2rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.site-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.85rem;background:#1e293b;padding:6px 12px;border-radius:6px;flex-wrap:wrap;gap:8px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .tab-btn{background:#1e293b;color:#cbd5e1;border:none;padding:9px 15px;border-radius:8px;font-weight:600;cursor:pointer;white-space:nowrap;font-size:.9rem}
 .tab-btn.active{background:var(--blue);color:#fff}
@@ -41,20 +43,41 @@ tfoot td{background:#e2e8f0;font-weight:700}
 .tag{padding:3px 8px;border-radius:4px;font-weight:700;font-size:.76rem}
 .t-pas{background:#dcfce7;color:#166534}
 .t-lep{background:#fee2e2;color:#991b1b}
-.hide{display:none}
+.hide{display:none!important}
 .stat-row{display:flex;gap:16px;margin-bottom:12px;font-weight:600;font-size:.92rem;flex-wrap:wrap}
 .footer{text-align:center;padding:16px 0;color:#64748b;font-size:.84rem}
 </style>
 </head>
 <body>
+
+<div id="loginBox" style="position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px">
+  <form onsubmit="prosesLogin(event)" style="background:#fff;padding:24px;border-radius:12px;width:100%;max-width:360px;box-shadow:0 10px 25px rgba(0,0,0,.3)">
+    <div style="text-align:center;margin-bottom:12px"><img src="TIRE%20LOGO.jpg" alt="Logo" style="height:54px;border-radius:10px"></div>
+    <h2 style="margin:0 0 4px;color:#0f172a;font-size:1.25rem;text-align:center">Login Workshop</h2>
+    <p style="margin:0 0 16px;color:#64748b;font-size:.85rem;text-align:center">Masuk sesuai akun Site masing-masing</p>
+    <label>Username</label>
+    <input type="text" id="inUser" placeholder="rita / pbun / km38 / koral" required style="margin-bottom:12px">
+    <label>Password</label>
+    <input type="password" id="inPass" placeholder="Masukkan password" required style="margin-bottom:16px">
+    <button type="submit" class="btn btn-blue" style="width:100%">Masuk Aplikasi</button>
+  </form>
+</div>
+
 <div class="topbar">
   <div class="topbar-in">
-    <div class="brand"><img src="TIRE LOGO.jpg" alt="Logo" style="height:32px;border-radius:6px;"> TireLog System</div>
+    <div class="brand"><img src="TIRE%20LOGO.jpg" alt="Logo" style="height:32px;border-radius:6px;"> System Laporan Workshop</div>
+    <div class="site-bar">
+      <span>📍 Site: <b id="lblSite" style="color:#60a5fa">-</b> (<span id="lblUser">-</span>) | <span id="syncStatus" style="color:#fde047">Siap</span></span>
+      <div>
+        <button type="button" onclick="muatDariSheets()" style="background:#0284c7;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-weight:600;margin-right:6px">🔄 Refresh Data</button>
+        <button type="button" onclick="logout()" style="background:#dc2626;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-weight:600">Keluar</button>
+      </div>
+    </div>
     <div class="tabs">
-      <button type="button" class="tab-btn active" onclick="bukaTab('harian',this)">📅 Laporan Harian</button>
-      <button type="button" class="tab-btn" onclick="bukaTab('umur',this)">🛞 Rekap Umur Ban (SN)</button>
-      <button type="button" class="tab-btn" onclick="bukaTab('analisaTab',this)">📊 Analisa Merk &amp; Unit</button>
-      <button type="button" class="tab-btn" onclick="bukaTab('mekanikTab',this)">👷 Aktivitas Mekanik</button>
+      <button class="tab-btn active" onclick="bukaTab('harian',this)">📅 Laporan Harian</button>
+      <button class="tab-btn" onclick="bukaTab('umur',this)">🛞 Rekap Umur Ban (SN)</button>
+      <button class="tab-btn" onclick="bukaTab('analisaTab',this)">📊 Analisa Merk &amp; Unit</button>
+      <button class="tab-btn" onclick="bukaTab('mekanikTab',this)">👷 Aktivitas Mekanik</button>
     </div>
   </div>
 </div>
@@ -65,6 +88,7 @@ tfoot td{background:#e2e8f0;font-weight:700}
       <h2>Input Pemakaian Ban (Pasang / Lepas)</h2>
       <form id="fWorkshop">
         <div class="grid">
+          <div><label>Site</label><select id="siteInput"><option value="PBUN">PBUN</option><option value="KM38">KM38</option><option value="KORAL">KORAL</option></select></div>
           <div><label>Tanggal Laporan</label><input type="date" id="tgl" required></div>
           <div><label>Aktivitas</label><select id="akt"><option value="PASANG">PASANG</option><option value="LEPAS">LEPAS</option></select></div>
           <div><label>Nama Mekanik</label><input type="text" id="mek" list="dlMek" placeholder="Klik/ketik nama" autocomplete="off" required><datalist id="dlMek"></datalist></div>
@@ -84,14 +108,13 @@ tfoot td{background:#e2e8f0;font-weight:700}
           <div><label>Keterangan Lepas (Alasan)</label><input type="text" id="ketLepas" list="dlKetLepas" placeholder="Klik / pilih alasan lepas" autocomplete="off"><datalist id="dlKetLepas"></datalist></div>
         </div>
         <div class="btns">
-          <button type="submit" class="btn btn-blue">+ Simpan Laporan</button>
+          <button type="submit" id="btnSimpan" class="btn btn-blue">+ Simpan Laporan</button>
           <button type="button" class="btn btn-green" onclick="csvHarian()">Download Excel Harian</button>
           <button type="button" class="btn btn-amber" onclick="document.getElementById('fileCsv').click()">Import Excel (CSV)</button>
           <input type="file" id="fileCsv" accept=".csv" class="hide" onchange="importCsv(event)">
         </div>
       </form>
     </div>
-
     <div class="card">
       <h2>Riwayat Laporan Harian</h2>
       <div class="stat-row">
@@ -100,6 +123,7 @@ tfoot td{background:#e2e8f0;font-weight:700}
         <span style="color:#991b1b">Lepas: <b id="cLep">0</b></span>
       </div>
       <div class="filters">
+        <select id="qSite" onchange="renderAll()"><option value="">Semua Site</option><option value="PBUN">PBUN</option><option value="KM38">KM38</option><option value="KORAL">KORAL</option></select>
         <input type="text" id="qCari" placeholder="Cari SN, Merk, Unit, Alasan..." onkeyup="renderAll()">
         <select id="qAkt" onchange="renderAll()"><option value="">Semua Aktivitas</option><option value="PASANG">PASANG</option><option value="LEPAS">LEPAS</option></select>
         <select id="qPos" onchange="renderAll()">
@@ -114,7 +138,7 @@ tfoot td{background:#e2e8f0;font-weight:700}
           <option value="R6">R6 (Belakang Kanan Luar)</option>
         </select>
       </div>
-      <div class="tbl-box" id="boxHarian"></div>
+      <div class="tbl-box"><table><thead><tr><th>No</th><th>Site</th><th>Tanggal</th><th>Aktivitas</th><th>Mekanik</th><th>Unit</th><th>Posisi</th><th>Merk</th><th>SN Ban</th><th>KM/HM Unit</th><th>Status</th><th>Hasil</th><th>Ket. Lepas</th><th>Aksi</th></tr></thead><tbody id="tbHarian"></tbody></table></div>
     </div>
   </div>
 
@@ -122,11 +146,11 @@ tfoot td{background:#e2e8f0;font-weight:700}
     <div class="card">
       <h2>Rekap Umur Ban (Otomatis Hitung Total Hari &amp; Total KM)</h2>
       <div class="filters">
-        <input type="text" id="qSn" placeholder="Cari SN Ban, Merk, Alasan..." onkeyup="renderAll()">
+        <input type="text" id="qSn" placeholder="Cari SN Ban, Merk, Unit..." onkeyup="renderAll()">
         <select id="qStsBan" onchange="renderAll()"><option value="">Semua Kondisi</option><option value="TERPASANG">MASIH TERPASANG</option><option value="SELESAI">SUDAH DILEPAS</option></select>
         <button type="button" class="btn btn-green" onclick="csvUmur()">Download Excel Umur Ban</button>
       </div>
-      <div class="tbl-box" id="boxUmur"></div>
+      <div class="tbl-box"><table><thead><tr><th>No</th><th>Site</th><th>SN Ban</th><th>Merk</th><th>Unit</th><th>Posisi</th><th>Tgl Pasang</th><th>KM Pasang</th><th>Tgl Lepas</th><th>KM Lepas</th><th>Total Hari</th><th>Total KM / HM</th><th>Status Akhir</th><th>Ket. Lepas</th></tr></thead><tbody id="tbUmur"></tbody></table></div>
     </div>
   </div>
 
@@ -142,41 +166,96 @@ tfoot td{background:#e2e8f0;font-weight:700}
     </div>
     <div class="card">
       <h2>1. Rekapitulasi Pemakaian Per Merk Ban</h2>
-      <div class="tbl-box" id="boxMerkAnalisa"></div>
+      <div class="tbl-box"><table><thead><tr><th>No</th><th>Merk Ban</th><th>Qty</th><th>Low Lifetime</th><th>Peak Lifetime</th><th>Rata-rata KM</th><th>Rata-rata Hari</th></tr></thead><tbody id="tbMerkAnalisa"></tbody><tfoot id="tfMerkAnalisa"></tfoot></table></div>
     </div>
     <div class="card">
       <h2>2. Pengecekan Lifetime Per Unit</h2>
-      <div class="filters"><input type="text" id="qUnitAnalisa" placeholder="Cari No. Unit..." onkeyup="renderAll()"></div>
-      <div class="tbl-box" id="boxUnitAnalisa"></div>
+      <div class="filters"><input type="text" id="qUnitAnalisa" placeholder="Cari Nomor Unit..." onkeyup="renderAll()"></div>
+      <div class="tbl-box"><table><thead><tr><th>No</th><th>Site</th><th>No. Unit</th><th>Qty Ban</th><th>Low Lifetime</th><th>Peak Lifetime</th><th>Rata-rata KM</th><th>Total KM Ban</th></tr></thead><tbody id="tbUnitAnalisa"></tbody></table></div>
     </div>
+  </div>
 
----
+  <div id="mekanikTab" class="tab-panel hide">
+    <div class="card">
+      <h2>Rekap Aktivitas Mekanik</h2>
+      <div class="tbl-box"><table><thead><tr><th>No</th><th>Nama Mekanik</th><th>Total Pasang</th><th>Total Lepas</th><th>Total Pekerjaan</th></tr></thead><tbody id="tbMek"></tbody></table></div>
+    </div>
+  </div>
 
-#### Bagian 2 (Salin dan tempel tepat di bawah baris `<div class="footer">...</div>` di atas)
-```html
+  <div class="footer">&copy; 2026 Rita Yuan. All rights reserved.</div>
+</div>
 <script>
-document.getElementById('tgl').valueAsDate=new Date();
-let db=JSON.parse(localStorage.getItem('dataWorkshopOffline'))||new Array();
+const API_URL = 'https://script.google.com/macros/s/AKfycbzrDyxsBK4GyYwNptBvNpqCQ2T3HsH7dSCfiWljCOdjb9JEIzpD-1FCvgykaFHn5NzW/exec';
 
-const DAFTAR_ALASAN_BAKU=new Array(
+document.getElementById('tgl').valueAsDate=new Date();
+let dbAll=JSON.parse(localStorage.getItem('dataWorkshopOffline'))||[];
+let db=[];
+
+const AKUN_SITE={
+  rita:{pass:'1234',site:'ALL',nama:'Admin Pusat'},
+  pbun:{pass:'pbun123',site:'PBUN',nama:'Admin PBUN'},
+  km38:{pass:'km38123',site:'KM38',nama:'Admin KM38'},
+  koral:{pass:'koral123',site:'KORAL',nama:'Admin KORAL'}
+};
+let userAktif=JSON.parse(sessionStorage.getItem('wsUser'))||null;
+
+const DAFTAR_ALASAN_BAKU=[
   'BOCOR','DIKANIBAL','HALUS','INNER LINNER CRACK','KANIBAL','KAWAT KELUAR',
   'KEBAKAR KENA KAMPAS','KENA BAK','LEAKING WORN OUT','MELEDAK','MENGELEMBUNG',
   'MENGELUPAS','PECAH KARENA TIEROD','ROBEK SIDE WHEEL','ROBEK SIDE WHEEL DAN TAPAK BOCOR',
   'ROTASI','SHOULDER CUT','SIDEWALL CUT','SIDEWALL CUT TERKENA TIE ROD','SOBEK',
   'TAPAK 0 MM','TAPAK TIPIS','TERKENA BATU','TIDAK ADA KETERANGAN','TIDAK ADA LAPORAN',
   'TREAD CUT','TREAD RUSAK, SIDEWALL CUT','UNTUK BAN STORING','WORN OUT'
-);
+];
 
-function buatTabel(boxId,headers){
-  const box=document.getElementById(boxId);
-  box.innerHTML='';
-  const tbl=document.createElement('table');
-  const thead=tbl.createTHead();
-  const hr=thead.insertRow();
-  headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.appendChild(th);});
-  const tbody=tbl.createTBody();
-  box.appendChild(tbl);
-  return {tbl:tbl,tbody:tbody};
+function cekSesi(){
+  if(!userAktif){document.getElementById('loginBox').classList.remove('hide');return;}
+  document.getElementById('loginBox').classList.add('hide');
+  document.getElementById('lblSite').textContent=userAktif.site==='ALL'?'SEMUA SITE':userAktif.site;
+  document.getElementById('lblUser').textContent=userAktif.nama;
+  const selSite=document.getElementById('siteInput');
+  const qSite=document.getElementById('qSite');
+  if(userAktif.site!=='ALL'){
+    selSite.value=userAktif.site;selSite.disabled=true;
+    qSite.value=userAktif.site;qSite.classList.add('hide');
+  }else{
+    selSite.disabled=false;qSite.classList.remove('hide');
+  }
+  saringPerSite();
+  muatDariSheets();
+}
+
+function saringPerSite(){
+  db=userAktif.site==='ALL'?dbAll:dbAll.filter(d=>(d.site||'PBUN')===userAktif.site);
+  renderAll();
+}
+
+function prosesLogin(e){
+  e.preventDefault();
+  const u=document.getElementById('inUser').value.trim().toLowerCase();
+  const p=document.getElementById('inPass').value;
+  if(AKUN_SITE[u]&&AKUN_SITE[u].pass===p){
+    userAktif={user:u,...AKUN_SITE[u]};
+    sessionStorage.setItem('wsUser',JSON.stringify(userAktif));
+    cekSesi();
+  }else{alert('Username atau Password salah!');}
+}
+
+function logout(){sessionStorage.removeItem('wsUser');userAktif=null;cekSesi();}
+
+async function muatDariSheets(){
+  const st=document.getElementById('syncStatus');
+  st.textContent='⏳ Mengambil data Sheets...';
+  try{
+    const res=await fetch(API_URL);
+    const data=await res.json();
+    if(Array.isArray(data)){
+      dbAll=data.reverse().map(d=>({...d,tanggal:String(d.tanggal).slice(0,10)}));
+      localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+      saringPerSite();
+      st.textContent='✅ Terhubung Google Sheets';
+    }
+  }catch(err){st.textContent='⚠️ Mode Offline (Lokal)';}
 }
 
 function bukaTab(id,btn){
@@ -197,59 +276,79 @@ function autoSn(){
   }
 }
 
-document.getElementById('fWorkshop').addEventListener('submit',function(e){
+document.getElementById('fWorkshop').addEventListener('submit',async function(e){
   e.preventDefault();
+  const btn=document.getElementById('btnSimpan');
+  btn.disabled=true;btn.textContent='Menyimpan...';
   const p=document.getElementById('pos').value;
   const fr=p.startsWith('F')?'DEPAN':(p.startsWith('R')?'BELAKANG':'SPARE');
   const kl=document.getElementById('ketLepas').value.trim().toUpperCase();
-  db.unshift({
-    id:Date.now(),tanggal:document.getElementById('tgl').value,
-    aktivitas:document.getElementById('akt').value,
+  const item={
+    id:Date.now(),site:document.getElementById('siteInput').value,
+    tanggal:document.getElementById('tgl').value,aktivitas:document.getElementById('akt').value,
     mekanik:document.getElementById('mek').value.trim().toUpperCase(),
     unit:document.getElementById('unit').value.trim().toUpperCase(),
-    posisi:p,frRr:fr,
-    merk:document.getElementById('merk').value.trim().toUpperCase(),
+    posisi:p,frRr:fr,merk:document.getElementById('merk').value.trim().toUpperCase(),
     snBan:document.getElementById('sn').value.trim().toUpperCase(),
     km:Number(document.getElementById('km').value)||0,
-    status:document.getElementById('sts').value,
-    keterangan:document.getElementById('ket').value,
+    status:document.getElementById('sts').value,keterangan:document.getElementById('ket').value,
     ketLepas:kl||'-'
-  });
-  localStorage.setItem('dataWorkshopOffline',JSON.stringify(db));
-  this.reset();document.getElementById('tgl').valueAsDate=new Date();
-  renderAll();
+  };
+
+  dbAll.unshift(item);
+  localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+  saringPerSite();
+
+  try{
+    await fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)});
+    document.getElementById('syncStatus').textContent='✅ Terkirim ke Google Sheets';
+  }catch(err){document.getElementById('syncStatus').textContent='⚠️ Tersimpan Lokal';}
+
+  this.reset();
+  document.getElementById('tgl').valueAsDate=new Date();
+  if(userAktif.site!=='ALL')document.getElementById('siteInput').value=userAktif.site;
+  btn.disabled=false;btn.textContent='+ Simpan Laporan';
 });
 
-function hapus(id){
-  if(confirm('Hapus data ini?')){db=db.filter(x=>x.id!==id);localStorage.setItem('dataWorkshopOffline',JSON.stringify(db));renderAll();}
+async function hapus(id){
+  if(!confirm('Hapus data ini dari aplikasi dan Google Sheets?'))return;
+  dbAll=dbAll.filter(x=>x.id!==id);
+  localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+  saringPerSite();
+  try{await fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({aksi:'HAPUS',id:id})});}catch(e){}
 }
 
 function importCsv(e){
-  const file=e.target.files.item(0);if(!file)return;
+  const file=e.target.files[0];if(!file)return;
   const reader=new FileReader();
-  reader.onload=function(ev){
+  reader.onload=async function(ev){
     const lines=ev.target.result.split(/\r?\n/).filter(l=>l.trim());
     let masuk=0;
-    lines.forEach((line,idx)=>{
-      const sep=line.includes(';')?';':',';
-      const c=line.split(sep).map(x=>x.replace(/^"|"$/g,'').trim());
-      if(idx===0&&c.at(0).toUpperCase().includes('TANGGAL'))return;
+    for(let idx=0;idx<lines.length;idx++){
+      const sep=lines[idx].includes(';')?';':',';
+      const c=lines[idx].split(sep).map(x=>x.replace(/^"|"$/g,'').trim());
+      if(idx===0&&(c[0].toUpperCase().includes('SITE')||c[0].toUpperCase().includes('TANGGAL')))continue;
       if(c.length>=8){
-        const pos=c.at(5)||'-';
-        const fr=c.at(4)||(pos.startsWith('F')?'DEPAN':(pos.startsWith('R')?'BELAKANG':'SPARE'));
-        db.push({
-          id:Date.now()+idx,tanggal:c.at(0),aktivitas:(c.at(1)||'PASANG').toUpperCase(),
-          mekanik:(c.at(2)||'-').toUpperCase(),unit:(c.at(3)||'-').toUpperCase(),
-          frRr:fr.toUpperCase(),posisi:pos,merk:(c.at(6)||'-').toUpperCase(),
-          snBan:(c.at(7)||'-').toUpperCase(),km:Number(String(c.at(8)||'0').replace(/\D/g,''))||0,
-          status:(c.at(9)||'BARU').toUpperCase(),keterangan:(c.at(10)||'RUNNING').toUpperCase(),
-          ketLepas:(c.at(11)||'-').toUpperCase()
-        });
+        const hasSite=['PBUN','KM38','KORAL'].includes(c[0].toUpperCase());
+        const off=hasSite?1:0;
+        const pos=c[4+off]||'-';
+        const fr=c[3+off]||(pos.startsWith('F')?'DEPAN':(pos.startsWith('R')?'BELAKANG':'SPARE'));
+        const item={
+          id:Date.now()+idx,site:hasSite?c[0].toUpperCase():(userAktif.site==='ALL'?'PBUN':userAktif.site),
+          tanggal:c[0+off],aktivitas:(c[1+off]||'PASANG').toUpperCase(),
+          mekanik:(c[2+off]||'-').toUpperCase(),unit:(c[3+off]||'-').toUpperCase(),
+          frRr:fr.toUpperCase(),posisi:pos,merk:(c[5+off]||'-').toUpperCase(),
+          snBan:(c[6+off]||'-').toUpperCase(),km:Number(String(c[7+off]||'0').replace(/\D/g,''))||0,
+          status:(c[8+off]||'BARU').toUpperCase(),keterangan:(c[9+off]||'RUNNING').toUpperCase(),
+          ketLepas:(c[10+off]||'-').toUpperCase()
+        };
+        dbAll.unshift(item);
+        fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)}).catch(()=>{});
         masuk++;
       }
-    });
-    localStorage.setItem('dataWorkshopOffline',JSON.stringify(db));
-    renderAll();alert('Berhasil meng-import '+masuk+' baris data!');
+    }
+    localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+    saringPerSite();alert('Berhasil meng-import & mengirim '+masuk+' baris data ke Google Sheets!');
     e.target.value='';
   };
   reader.readAsText(file);
@@ -257,10 +356,10 @@ function importCsv(e){
 
 function hitungUmur(){
   const map={};
-  Array.from(db).sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
+  [...db].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
     if(!d.snBan||d.snBan==='-')return;
-    if(!map[d.snBan])map[d.snBan]={sn:d.snBan,merk:d.merk,unit:d.unit,frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
-    if(d.aktivitas==='PASANG'){map[d.snBan].tglP=d.tanggal;map[d.snBan].kmP=d.km;map[d.snBan].unit=d.unit;map[d.snBan].frRr=d.frRr||'-';map[d.snBan].pos=d.posisi;map[d.snBan].tglL='';map[d.snBan].kmL=0;map[d.snBan].ket='RUNNING';map[d.snBan].ketL='-';}
+    if(!map[d.snBan])map[d.snBan]={site:d.site||'PBUN',sn:d.snBan,merk:d.merk,unit:d.unit,frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
+    if(d.aktivitas==='PASANG'){map[d.snBan].site=d.site||'PBUN';map[d.snBan].tglP=d.tanggal;map[d.snBan].kmP=d.km;map[d.snBan].unit=d.unit;map[d.snBan].frRr=d.frRr||'-';map[d.snBan].pos=d.posisi;map[d.snBan].tglL='';map[d.snBan].kmL=0;map[d.snBan].ket='RUNNING';map[d.snBan].ketL='-';}
     else if(d.aktivitas==='LEPAS'){map[d.snBan].tglL=d.tanggal;map[d.snBan].kmL=d.km;map[d.snBan].ket=d.keterangan;map[d.snBan].ketL=d.ketLepas||'-';}
   });
   const hariIni=new Date().toISOString().slice(0,10);
@@ -268,107 +367,521 @@ function hitungUmur(){
     const akhirTgl=r.tglL||hariIni;
     const hari=r.tglP?Math.max(0,Math.round((new Date(akhirTgl)-new Date(r.tglP))/86400000)):0;
     const totKm=(r.tglL&&r.kmL>=r.kmP)?(r.kmL-r.kmP):0;
-    return Object.assign({},r,{hari:hari,totKm:totKm,selesai:Boolean(r.tglL)});
+    return{...r,hari,totKm,selesai:Boolean(r.tglL)};
   });
 }
 
 function renderAll(){
-  const listIds=new Array('dlMek','dlUnit','dlMerk','dlSn');
-  const listKeys=new Array('mekanik','unit','merk','snBan');
-  listIds.forEach((id,i)=>{
-    const k=listKeys.at(i);
+  ['dlMek','dlUnit','dlMerk','dlSn'].forEach((id,i)=>{
+    const k=['mekanik','unit','merk','snBan'][i];
     const dl=document.getElementById(id);dl.innerHTML='';
-    Array.from(new Set(db.map(d=>d[k]).filter(v=>v&&v!=='-'))).sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o);});
+    [...new Set(db.map(d=>d[k]).filter(v=>v&&v!=='-'))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o);});
   });
 
   const dlKl=document.getElementById('dlKetLepas');dlKl.innerHTML='';
-  const gabunganAlasan=DAFTAR_ALASAN_BAKU.concat(db.map(d=>d.ketLepas).filter(v=>v&&v!=='-'));
-  Array.from(new Set(gabunganAlasan)).sort().forEach(v=>{
-    const o=document.createElement('option');o.value=v;dlKl.appendChild(o);
-  });
+  [...new Set([...DAFTAR_ALASAN_BAKU,...db.map(d=>d.ketLepas).filter(v=>v&&v!=='-')])].sort().forEach(v=>{const o=document.createElement('option');o.value=v;dlKl.appendChild(o);});
 
+  const qs=document.getElementById('qSite').value;
   const q=document.getElementById('qCari').value.toLowerCase();
   const qa=document.getElementById('qAkt').value;
   const qp=document.getElementById('qPos').value;
   const fil=db.filter(d=>{
+    const okSite=!qs||(d.site||'PBUN')===qs;
     const okPos=!qp||(qp==='DEPAN'||qp==='BELAKANG'?d.frRr===qp:d.posisi.startsWith(qp));
-    return(!qa||d.aktivitas===qa)&&okPos&&Object.values(d).some(v=>String(v).toLowerCase().includes(q));
+    return okSite&&(!qa||d.aktivitas===qa)&&okPos&&Object.values(d).some(v=>String(v).toLowerCase().includes(q));
   });
 
   document.getElementById('cTot').textContent=fil.length;
   document.getElementById('cPas').textContent=fil.filter(d=>d.aktivitas==='PASANG').length;
   document.getElementById('cLep').textContent=fil.filter(d=>d.aktivitas==='LEPAS').length;
 
-  const tb=buatTabel('boxHarian',new Array('No','Tanggal','Aktivitas','Mekanik','Unit','Posisi','Merk','SN Ban','KM/HM Unit','Status','Hasil','Ket. Lepas','Aksi')).tbody;
-  if(!fil.length){const c=tb.insertRow().insertCell();c.colSpan=13;c.style.textAlign='center';c.textContent='Belum ada data.';}
-  fil.forEach((d,i)=>{
-    const r=tb.insertRow();
-    const rowVals=new Array(i+1,d.tanggal,d.aktivitas,d.mekanik,d.unit,d.posisi,d.merk,d.snBan,d.km.toLocaleString('id-ID'),d.status,d.keterangan,d.ketLepas||'-','');
-    rowVals.forEach((val,ci)=>{
-      const c=r.insertCell();
-      if(ci===2){const s=document.createElement('span');s.className='tag '+(val==='PASANG'?'t-pas':'t-lep');s.textContent=val;c.appendChild(s);}
-      else if(ci===12){const b=document.createElement('button');b.className='btn-red';b.textContent='Hapus';b.onclick=()=>hapus(d.id);c.appendChild(b);}
-      else c.textContent=val;
-    });
-  });
+  const tb=document.getElementById('tbHarian');tb.innerHTML='';<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzrDyxsBK4GyYwNptBvNpqCQ2T3HsH7dSCfiWljCOdjb9JEIzpD-1FCvgykaFHn5NzW/exec';
 
-  const semuaUmur=hitungUmur();
-  const qSn=document.getElementById('qSn').value.toLowerCase();
-  const qSts=document.getElementById('qStsBan').value;
-  const um=semuaUmur.filter(u=>(new Array(u.sn,u.merk,u.unit,u.ketL).some(v=>String(v).toLowerCase().includes(qSn)))&&(!qSts||(qSts==='SELESAI'?u.selesai:!u.selesai)));
-  const tbU=buatTabel('boxUmur',new Array('No','SN Ban','Merk','Unit','Posisi','Tgl Pasang','KM Pasang','Tgl Lepas','KM Lepas','Total Hari','Total KM / HM','Status Akhir','Ket. Lepas')).tbody;
-  if(!um.length){const c=tbU.insertRow().insertCell();c.colSpan=13;c.style.textAlign='center';c.textContent='Belum ada data SN Ban.';}
-  um.forEach((u,i)=>{
-    const r=tbU.insertRow();
-    const uVals=new Array(i+1,u.sn,u.merk,u.unit,u.pos,u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Masih Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL);
-    uVals.forEach(v=>{r.insertCell().textContent=v;});
-  });
+document.getElementById('tgl').valueAsDate=new Date();
+let dbAll=JSON.parse(localStorage.getItem('dataWorkshopOffline'))||[];
+let db=[];
 
-  const t1=document.getElementById('aTgl1').value;
-  const t2=document.getElementById('aTgl2').value;
-  const aKet=document.getElementById('aKet').value;
-  const aPos=document.getElementById('aPos').value;
-  const dataLepas=semuaUmur.filter(u=>u.selesai&&(!t1||u.tglL>=t1)&&(!t2||u.tglL<=t2)&&(!aKet||u.ket===aKet)&&(!aPos||u.frRr===aPos));
+const AKUN_SITE={
+  rita:{pass:'1234',site:'ALL',nama:'Admin Pusat'},
+  pbun:{pass:'pbun123',site:'PBUN',nama:'Admin PBUN'},
+  km38:{pass:'km38123',site:'KM38',nama:'Admin KM38'},
+  koral:{pass:'koral123',site:'KORAL',nama:'Admin KORAL'}
+};
+let userAktif=JSON.parse(sessionStorage.getItem('wsUser'))||null;
 
-  const mMap={};
-  dataLepas.forEach(u=>{
-    if(!mMap[u.merk])mMap[u.merk]={qty:0,kms:new Array(),haris:new Array()};
-    mMap[u.merk].qty++;mMap[u.merk].kms.push(u.totKm);mMap[u.merk].haris.push(u.hari);
-  });
-  const mObj=buatTabel('boxMerkAnalisa',new Array('No','Merk Ban','Qty','Low Lifetime (Min KM)','Peak Lifetime (Max KM)','Rata-rata Lifetime (KM)','Rata-rata Hari'));
-  const tbMA=mObj.tbody;
-  const merkEntries=Object.entries(mMap).sort((a,b)=>b.at(1).qty-a.at(1).qty);
-  if(!merkEntries.length){const c=tbMA.insertRow().insertCell();c.colSpan=7;c.style.textAlign='center';c.textContent='Tidak ada data sesuai filter periode/status.';}
-  else{
-    let allKms=new Array(),allHaris=new Array(),totQty=0;
-    merkEntries.forEach(([mk,v],i)=>{const low=Math.min(...v.kms),peak=Math.max(...v.kms),avgKm=Math.round(v.kms.reduce((a,b)=>a+b,0)/v.qty),avgHr=Math.round(v.haris.reduce((a,b)=>a+b,0)/v.qty);
-totQty+=v.qty;allKms=allKms.concat(v.kms);allHaris=allHaris.concat(v.haris);
-const r=tbMA.insertRow();
-new Array(i+1,mk,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id-ID')+' KM',avgKm.toLocaleString('id-ID')+' KM',avgHr+' Hari').forEach(val=>{r.insertCell().textContent=val;});
+const DAFTAR_ALASAN_BAKU=[
+  'BOCOR','DIKANIBAL','HALUS','INNER LINNER CRACK','KANIBAL','KAWAT KELUAR',
+  'KEBAKAR KENA KAMPAS','KENA BAK','LEAKING WORN OUT','MELEDAK','MENGELEMBUNG',
+  'MENGELUPAS','PECAH KARENA TIEROD','ROBEK SIDE WHEEL','ROBEK SIDE WHEEL DAN TAPAK BOCOR',
+  'ROTASI','SHOULDER CUT','SIDEWALL CUT','SIDEWALL CUT TERKENA TIE ROD','SOBEK',
+  'TAPAK 0 MM','TAPAK TIPIS','TERKENA BATU','TIDAK ADA KETERANGAN','TIDAK ADA LAPORAN',
+  'TREAD CUT','TREAD RUSAK, SIDEWALL CUT','UNTUK BAN STORING','WORN OUT'
+];
+
+function cekSesi(){
+  if(!userAktif){document.getElementById('loginBox').classList.remove('hide');return;}
+  document.getElementById('loginBox').classList.add('hide');
+  document.getElementById('lblSite').textContent=userAktif.site==='ALL'?'SEMUA SITE':userAktif.site;
+  document.getElementById('lblUser').textContent=userAktif.nama;
+  const selSite=document.getElementById('siteInput');
+  const qSite=document.getElementById('qSite');
+  if(userAktif.site!=='ALL'){
+    selSite.value=userAktif.site;selSite.disabled=true;
+    qSite.value=userAktif.site;qSite.classList.add('hide');
+  }else{
+    selSite.disabled=false;qSite.classList.remove('hide');
+  }
+  saringPerSite();
+  muatDariSheets();
+}
+
+function saringPerSite(){
+  db=userAktif.site==='ALL'?dbAll:dbAll.filter(d=>(d.site||'PBUN')===userAktif.site);
+  renderAll();
+}
+
+function prosesLogin(e){
+  e.preventDefault();
+  const u=document.getElementById('inUser').value.trim().toLowerCase();
+  const p=document.getElementById('inPass').value;
+  if(AKUN_SITE[u]&&AKUN_SITE[u].pass===p){
+    userAktif={user:u,...AKUN_SITE[u]};
+    sessionStorage.setItem('wsUser',JSON.stringify(userAktif));
+    cekSesi();
+  }else{alert('Username atau Password salah!');}
+}
+
+function logout(){sessionStorage.removeItem('wsUser');userAktif=null;cekSesi();}
+
+async function muatDariSheets(){
+  const st=document.getElementById('syncStatus');
+  st.textContent='⏳ Mengambil data Sheets...';
+  try{
+    const res=await fetch(API_URL);
+    const data=await res.json();
+    if(Array.isArray(data)){
+      dbAll=data.reverse().map(d=>({...d,tanggal:String(d.tanggal).slice(0,10)}));
+      localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+      saringPerSite();
+      st.textContent='✅ Terhubung Google Sheets';
+    }
+  }catch(err){st.textContent='⚠️ Mode Offline (Lokal)';}
+}
+
+function bukaTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hide'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.remove('hide');
+  btn.classList.add('active');
+  renderAll();
+}
+
+function autoSn(){
+  const v=document.getElementById('sn').value.trim().toUpperCase();
+  const f=db.find(d=>d.snBan===v);
+  if(f){
+    if(!document.getElementById('merk').value)document.getElementById('merk').value=f.merk;
+    if(!document.getElementById('unit').value)document.getElementById('unit').value=f.unit;
+    if(f.posisi)document.getElementById('pos').value=f.posisi;
+  }
+}
+
+document.getElementById('fWorkshop').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const btn=document.getElementById('btnSimpan');
+  btn.disabled=true;btn.textContent='Menyimpan...';
+  const p=document.getElementById('pos').value;
+  const fr=p.startsWith('F')?'DEPAN':(p.startsWith('R')?'BELAKANG':'SPARE');
+  const kl=document.getElementById('ketLepas').value.trim().toUpperCase();
+  const item={
+    id:Date.now(),site:document.getElementById('siteInput').value,
+    tanggal:document.getElementById('tgl').value,aktivitas:document.getElementById('akt').value,
+    mekanik:document.getElementById('mek').value.trim().toUpperCase(),
+    unit:document.getElementById('unit').value.trim().toUpperCase(),
+    posisi:p,frRr:fr,merk:document.getElementById('merk').value.trim().toUpperCase(),
+    snBan:document.getElementById('sn').value.trim().toUpperCase(),
+    km:Number(document.getElementById('km').value)||0,
+    status:document.getElementById('sts').value,keterangan:document.getElementById('ket').value,
+    ketLepas:kl||'-'
+  };
+
+  dbAll.unshift(item);
+  localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+  saringPerSite();
+
+  try{
+    await fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)});
+    document.getElementById('syncStatus').textContent='✅ Terkirim ke Google Sheets';
+  }catch(err){document.getElementById('syncStatus').textContent='⚠️ Tersimpan Lokal';}
+
+  this.reset();
+  document.getElementById('tgl').valueAsDate=new Date();
+  if(userAktif.site!=='ALL')document.getElementById('siteInput').value=userAktif.site;
+  btn.disabled=false;btn.textContent='+ Simpan Laporan';
 });
-const tfoot=mObj.tbl.createTFoot();
-const rf=tfoot.insertRow();
-new Array('','TOTAL KESELURUHAN',totQty,Math.min(...allKms).toLocaleString('id-ID')+' KM',Math.max(...allKms).toLocaleString('id-ID')+' KM',Math.round(allKms.reduce((a,b)=>a+b,0)/totQty).toLocaleString('id-ID')+' KM',Math.round(allHaris.reduce((a,b)=>a+b,0)/totQty)+' Hari').forEach(val=>{rf.insertCell().textContent=val;});
+
+async function hapus(id){
+  if(!confirm('Hapus data ini dari aplikasi dan Google Sheets?'))return;
+  dbAll=dbAll.filter(x=>x.id!==id);
+  localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+  saringPerSite();
+  try{await fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({aksi:'HAPUS',id:id})});}catch(e){}
+}
+
+function importCsv(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async function(ev){
+    const lines=ev.target.result.split(/\r?\n/).filter(l=>l.trim());
+    let masuk=0;
+    for(let idx=0;idx<lines.length;idx++){
+      const sep=lines[idx].includes(';')?';':',';
+      const c=lines[idx].split(sep).map(x=>x.replace(/^"|"$/g,'').trim());
+      if(idx===0&&(c[0].toUpperCase().includes('SITE')||c[0].toUpperCase().includes('TANGGAL')))continue;
+      if(c.length>=8){
+        const hasSite=['PBUN','KM38','KORAL'].includes(c[0].toUpperCase());
+        const off=hasSite?1:0;
+        const pos=c[4+off]||'-';
+        const fr=c[3+off]||(pos.startsWith('F')?'DEPAN':(pos.startsWith('R')?'BELAKANG':'SPARE'));
+        const item={
+          id:Date.now()+idx,site:hasSite?c[0].toUpperCase():(userAktif.site==='ALL'?'PBUN':userAktif.site),
+          tanggal:c[0+off],aktivitas:(c[1+off]||'PASANG').toUpperCase(),
+          mekanik:(c[2+off]||'-').toUpperCase(),unit:(c[3+off]||'-').toUpperCase(),
+          frRr:fr.toUpperCase(),posisi:pos,merk:(c[5+off]||'-').toUpperCase(),
+          snBan:(c[6+off]||'-').toUpperCase(),km:Number(String(c[7+off]||'0').replace(/\D/g,''))||0,
+          status:(c[8+off]||'BARU').toUpperCase(),keterangan:(c[9+off]||'RUNNING').toUpperCase(),
+          ketLepas:(c[10+off]||'-').toUpperCase()
+        };
+        dbAll.unshift(item);
+        fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)}).catch(()=>{});
+        masuk++;
+      }
+    }
+    localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+    saringPerSite();alert('Berhasil meng-import & mengirim '+masuk+' baris data ke Google Sheets!');
+    e.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+function hitungUmur(){
+  const map={};
+  [...db].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
+    if(!d.snBan||d.snBan==='-')return;
+    if(!map[d.snBan])map[d.snBan]={site:d.site||'PBUN',sn:d.snBan,merk:d.merk,unit:d.unit,frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
+    if(d.aktivitas==='PASANG'){map[d.snBan].site=d.site||'PBUN';map[d.snBan].tglP=d.tanggal;map[d.snBan].kmP=d.km;map[d.snBan].unit=d.unit;map[d.snBan].frRr=d.frRr||'-';map[d.snBan].pos=d.posisi;map[d.snBan].tglL='';map[d.snBan].kmL=0;map[d.snBan].ket='RUNNING';map[d.snBan].ketL='-';}
+    else if(d.aktivitas==='LEPAS'){map[d.snBan].tglL=d.tanggal;map[d.snBan].kmL=d.km;map[d.snBan].ket=d.keterangan;map[d.snBan].ketL=d.ketLepas||'-';}
+  });
+  const hariIni=new Date().toISOString().slice(0,10);
+  return Object.values(map).map(r=>{
+    const akhirTgl=r.tglL||hariIni;
+    const hari=r.tglP?Math.max(0,Math.round((new Date(akhirTgl)-new Date(r.tglP))/86400000)):0;
+    const totKm=(r.tglL&&r.kmL>=r.kmP)?(r.kmL-r.kmP):0;
+    return{...r,hari,totKm,selesai:Boolean(r.tglL)};
+  });
+}
+
+function renderAll(){
+  ['dlMek','dlUnit','dlMerk','dlSn'].forEach((id,i)=>{
+    const k=['mekanik','unit','merk','snBan'][i];
+    const dl=document.getElementById(id);dl.innerHTML='';
+    [...new Set(db.map(d=>d[k]).filter(v=>v&&v!=='-'))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o);});
+  });
+
+  const dlKl=document.getElementById('dlKetLepas');dlKl.innerHTML='';
+  [...new Set([...DAFTAR_ALASAN_BAKU,...db.map(d=>d.ketLepas).filter(v=>v&&v!=='-')])].sort().forEach(v=>{const o=document.createElement('option');o.value=v;dlKl.appendChild(o);});
+
+  const qs=document.getElementById('qSite').value;
+  const q=document.getElementById('qCari').value.toLowerCase();
+  const qa=document.getElementById('qAkt').value;
+  const qp=document.getElementById('qPos').value;
+  const fil=db.filter(d=>{
+    const okSite=!qs||(d.site||'PBUN')===qs;
+    const okPos=!qp||(qp==='DEPAN'||qp==='BELAKANG'?d.frRr===qp:d.posisi.startsWith(qp));
+    return okSite&&(!qa||d.aktivitas===qa)&&okPos&&Object.values(d).some(v=>String(v).toLowerCase().includes(q));
+  });
+
+  document.getElementById('cTot').textContent=fil.length;
+  document.getElementById('cPas').textContent=fil.filter(d=>d.aktivitas==='PASANG').length;
+  document.getElementById('cLep').textContent=fil.filter(d=>d.aktivitas==='LEPAS').length;
+
+  const tb=document.getElementById('tbHarian');tb.innerHTML='';<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzrDyxsBK4GyYwNptBvNpqCQ2T3HsH7dSCfiWljCOdjb9JEIzpD-1FCvgykaFHn5NzW/exec';
+
+document.getElementById('tgl').valueAsDate=new Date();
+let dbAll=JSON.parse(localStorage.getItem('dataWorkshopOffline'))||[];
+let db=[];
+
+const AKUN_SITE={
+  rita:{pass:'1234',site:'ALL',nama:'Admin Pusat'},
+  pbun:{pass:'pbun123',site:'PBUN',nama:'Admin PBUN'},
+  km38:{pass:'km38123',site:'KM38',nama:'Admin KM38'},
+  koral:{pass:'koral123',site:'KORAL',nama:'Admin KORAL'}
+};
+let userAktif=JSON.parse(sessionStorage.getItem('wsUser'))||null;
+
+const DAFTAR_ALASAN_BAKU=[
+  'BOCOR','DIKANIBAL','HALUS','INNER LINNER CRACK','KANIBAL','KAWAT KELUAR',
+  'KEBAKAR KENA KAMPAS','KENA BAK','LEAKING WORN OUT','MELEDAK','MENGELEMBUNG',
+  'MENGELUPAS','PECAH KARENA TIEROD','ROBEK SIDE WHEEL','ROBEK SIDE WHEEL DAN TAPAK BOCOR',
+  'ROTASI','SHOULDER CUT','SIDEWALL CUT','SIDEWALL CUT TERKENA TIE ROD','SOBEK',
+  'TAPAK 0 MM','TAPAK TIPIS','TERKENA BATU','TIDAK ADA KETERANGAN','TIDAK ADA LAPORAN',
+  'TREAD CUT','TREAD RUSAK, SIDEWALL CUT','UNTUK BAN STORING','WORN OUT'
+];
+
+function cekSesi(){
+  if(!userAktif){document.getElementById('loginBox').classList.remove('hide');return;}
+  document.getElementById('loginBox').classList.add('hide');
+  document.getElementById('lblSite').textContent=userAktif.site==='ALL'?'SEMUA SITE':userAktif.site;
+  document.getElementById('lblUser').textContent=userAktif.nama;
+  const selSite=document.getElementById('siteInput');
+  const qSite=document.getElementById('qSite');
+  if(userAktif.site!=='ALL'){
+    selSite.value=userAktif.site;selSite.disabled=true;
+    qSite.value=userAktif.site;qSite.classList.add('hide');
+  }else{
+    selSite.disabled=false;qSite.classList.remove('hide');
+  }
+  saringPerSite();
+  muatDariSheets();
+}
+
+function saringPerSite(){
+  db=userAktif.site==='ALL'?dbAll:dbAll.filter(d=>(d.site||'PBUN')===userAktif.site);
+  renderAll();
+}
+
+function prosesLogin(e){
+  e.preventDefault();
+  const u=document.getElementById('inUser').value.trim().toLowerCase();
+  const p=document.getElementById('inPass').value;
+  if(AKUN_SITE[u]&&AKUN_SITE[u].pass===p){
+    userAktif={user:u,...AKUN_SITE[u]};
+    sessionStorage.setItem('wsUser',JSON.stringify(userAktif));
+    cekSesi();
+  }else{alert('Username atau Password salah!');}
+}
+
+function logout(){sessionStorage.removeItem('wsUser');userAktif=null;cekSesi();}
+
+async function muatDariSheets(){
+  const st=document.getElementById('syncStatus');
+  st.textContent='⏳ Mengambil data Sheets...';
+  try{
+    const res=await fetch(API_URL);
+    const data=await res.json();
+    if(Array.isArray(data)){
+      dbAll=data.reverse().map(d=>({...d,tanggal:String(d.tanggal).slice(0,10)}));
+      localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+      saringPerSite();
+      st.textContent='✅ Terhubung Google Sheets';
+    }
+  }catch(err){st.textContent='⚠️ Mode Offline (Lokal)';}
+}
+
+function bukaTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hide'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.remove('hide');
+  btn.classList.add('active');
+  renderAll();
+}
+
+function autoSn(){
+  const v=document.getElementById('sn').value.trim().toUpperCase();
+  const f=db.find(d=>d.snBan===v);
+  if(f){
+    if(!document.getElementById('merk').value)document.getElementById('merk').value=f.merk;
+    if(!document.getElementById('unit').value)document.getElementById('unit').value=f.unit;
+    if(f.posisi)document.getElementById('pos').value=f.posisi;
+  }
+}
+
+document.getElementById('fWorkshop').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const btn=document.getElementById('btnSimpan');
+  btn.disabled=true;btn.textContent='Menyimpan...';
+  const p=document.getElementById('pos').value;
+  const fr=p.startsWith('F')?'DEPAN':(p.startsWith('R')?'BELAKANG':'SPARE');
+  const kl=document.getElementById('ketLepas').value.trim().toUpperCase();
+  const item={
+    id:Date.now(),site:document.getElementById('siteInput').value,
+    tanggal:document.getElementById('tgl').value,aktivitas:document.getElementById('akt').value,
+    mekanik:document.getElementById('mek').value.trim().toUpperCase(),
+    unit:document.getElementById('unit').value.trim().toUpperCase(),
+    posisi:p,frRr:fr,merk:document.getElementById('merk').value.trim().toUpperCase(),
+    snBan:document.getElementById('sn').value.trim().toUpperCase(),
+    km:Number(document.getElementById('km').value)||0,
+    status:document.getElementById('sts').value,keterangan:document.getElementById('ket').value,
+    ketLepas:kl||'-'
+  };
+
+  dbAll.unshift(item);
+  localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+  saringPerSite();
+
+  try{
+    await fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)});
+    document.getElementById('syncStatus').textContent='✅ Terkirim ke Google Sheets';
+  }catch(err){document.getElementById('syncStatus').textContent='⚠️ Tersimpan Lokal';}
+
+  this.reset();
+  document.getElementById('tgl').valueAsDate=new Date();
+  if(userAktif.site!=='ALL')document.getElementById('siteInput').value=userAktif.site;
+  btn.disabled=false;btn.textContent='+ Simpan Laporan';
+});
+
+async function hapus(id){
+  if(!confirm('Hapus data ini dari aplikasi dan Google Sheets?'))return;
+  dbAll=dbAll.filter(x=>x.id!==id);
+  localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+  saringPerSite();
+  try{await fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({aksi:'HAPUS',id:id})});}catch(e){}
+}
+
+function importCsv(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async function(ev){
+    const lines=ev.target.result.split(/\r?\n/).filter(l=>l.trim());
+    let masuk=0;
+    for(let idx=0;idx<lines.length;idx++){
+      const sep=lines[idx].includes(';')?';':',';
+      const c=lines[idx].split(sep).map(x=>x.replace(/^"|"$/g,'').trim());
+      if(idx===0&&(c[0].toUpperCase().includes('SITE')||c[0].toUpperCase().includes('TANGGAL')))continue;
+      if(c.length>=8){
+        const hasSite=['PBUN','KM38','KORAL'].includes(c[0].toUpperCase());
+        const off=hasSite?1:0;
+        const pos=c[4+off]||'-';
+        const fr=c[3+off]||(pos.startsWith('F')?'DEPAN':(pos.startsWith('R')?'BELAKANG':'SPARE'));
+        const item={
+          id:Date.now()+idx,site:hasSite?c[0].toUpperCase():(userAktif.site==='ALL'?'PBUN':userAktif.site),
+          tanggal:c[0+off],aktivitas:(c[1+off]||'PASANG').toUpperCase(),
+          mekanik:(c[2+off]||'-').toUpperCase(),unit:(c[3+off]||'-').toUpperCase(),
+          frRr:fr.toUpperCase(),posisi:pos,merk:(c[5+off]||'-').toUpperCase(),
+          snBan:(c[6+off]||'-').toUpperCase(),km:Number(String(c[7+off]||'0').replace(/\D/g,''))||0,
+          status:(c[8+off]||'BARU').toUpperCase(),keterangan:(c[9+off]||'RUNNING').toUpperCase(),
+          ketLepas:(c[10+off]||'-').toUpperCase()
+        };
+        dbAll.unshift(item);
+        fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)}).catch(()=>{});
+        masuk++;
+      }
+    }
+    localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+    saringPerSite();alert('Berhasil meng-import & mengirim '+masuk+' baris data ke Google Sheets!');
+    e.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+function hitungUmur(){
+  const map={};
+  [...db].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
+    if(!d.snBan||d.snBan==='-')return;
+    if(!map[d.snBan])map[d.snBan]={site:d.site||'PBUN',sn:d.snBan,merk:d.merk,unit:d.unit,frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
+    if(d.aktivitas==='PASANG'){map[d.snBan].site=d.site||'PBUN';map[d.snBan].tglP=d.tanggal;map[d.snBan].kmP=d.km;map[d.snBan].unit=d.unit;map[d.snBan].frRr=d.frRr||'-';map[d.snBan].pos=d.posisi;map[d.snBan].tglL='';map[d.snBan].kmL=0;map[d.snBan].ket='RUNNING';map[d.snBan].ketL='-';}
+    else if(d.aktivitas==='LEPAS'){map[d.snBan].tglL=d.tanggal;map[d.snBan].kmL=d.km;map[d.snBan].ket=d.keterangan;map[d.snBan].ketL=d.ketLepas||'-';}
+  });
+  const hariIni=new Date().toISOString().slice(0,10);
+  return Object.values(map).map(r=>{
+    const akhirTgl=r.tglL||hariIni;
+    const hari=r.tglP?Math.max(0,Math.round((new Date(akhirTgl)-new Date(r.tglP))/86400000)):0;
+    const totKm=(r.tglL&&r.kmL>=r.kmP)?(r.kmL-r.kmP):0;
+    return{...r,hari,totKm,selesai:Boolean(r.tglL)};
+  });
+}
+
+function renderAll(){
+  ['dlMek','dlUnit','dlMerk','dlSn'].forEach((id,i)=>{
+    const k=['mekanik','unit','merk','snBan'][i];
+    const dl=document.getElementById(id);dl.innerHTML='';
+    [...new Set(db.map(d=>d[k]).filter(v=>v&&v!=='-'))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o);});
+  });
+
+  const dlKl=document.getElementById('dlKetLepas');dlKl.innerHTML='';
+  [...new Set([...DAFTAR_ALASAN_BAKU,...db.map(d=>d.ketLepas).filter(v=>v&&v!=='-')])].sort().forEach(v=>{const o=document.createElement('option');o.value=v;dlKl.appendChild(o);});
+
+  const qs=document.getElementById('qSite').value;
+  const q=document.getElementById('qCari').value.toLowerCase();
+  const qa=document.getElementById('qAkt').value;
+  const qp=document.getElementById('qPos').value;
+  const fil=db.filter(d=>{
+    const okSite=!qs||(d.site||'PBUN')===qs;
+    const okPos=!qp||(qp==='DEPAN'||qp==='BELAKANG'?d.frRr===qp:d.posisi.startsWith(qp));
+    return okSite&&(!qa||d.aktivitas===qa)&&okPos&&Object.values(d).some(v=>String(v).toLowerCase().includes(q));
+  });
+
+  document.getElementById('cTot').textContent=fil.length;
+  document.getElementById('cPas').textContent=fil.filter(d=>d.aktivitas==='PASANG').length;
+  document.getElementById('cLep').textContent=fil.filter(d=>d.aktivitas==='LEPAS').length;
+
+  const tb=document.getElementById('tbHarian');tb.innerHTML='';if(!fil.length){const c=tb.insertRow().insertCell();c.colSpan=14;c.style.textAlign='center';c.textContent='Belum ada data.';}
+fil.forEach((d,i)=>{
+const r=tb.insertRow();
+[i+1,d.site||'PBUN',d.tanggal,d.aktivitas,d.mekanik,d.unit,d.posisi,d.merk,d.snBan,d.km.toLocaleString('id-ID'),d.status,d.keterangan,d.ketLepas||'-',''].forEach((val,ci)=>{
+const c=r.insertCell();
+if(ci===3){const s=document.createElement('span');s.className='tag '+(val==='PASANG'?'t-pas':'t-lep');s.textContent=val;c.appendChild(s);}
+else if(ci===13){const b=document.createElement('button');b.className='btn-red';b.textContent='Hapus';b.onclick=()=>hapus(d.id);c.appendChild(b);}
+else c.textContent=val;
+});
+});
+const semuaUmur=hitungUmur();
+const qSn=document.getElementById('qSn').value.toLowerCase();
+const qSts=document.getElementById('qStsBan').value;
+const um=semuaUmur.filter(u=>([u.site,u.sn,u.merk,u.unit,u.ketL].some(v=>String(v).toLowerCase().includes(qSn)))&&(!qSts||(qSts==='SELESAI'?u.selesai:!u.selesai)));
+const tbU=document.getElementById('tbUmur');tbU.innerHTML='';
+if(!um.length){const c=tbU.insertRow().insertCell();c.colSpan=14;c.style.textAlign='center';c.textContent='Belum ada data SN Ban.';}
+um.forEach((u,i)=>{
+const r=tbU.insertRow();
+[i+1,u.site,u.sn,u.merk,u.unit,u.pos,u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Masih Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL].forEach(v=>{r.insertCell().textContent=v;});
+});
+const t1=document.getElementById('aTgl1').value;
+const t2=document.getElementById('aTgl2').value;
+const aKet=document.getElementById('aKet').value;
+const aPos=document.getElementById('aPos').value;
+const dataLepas=semuaUmur.filter(u=>u.selesai&&(!t1||u.tglL>=t1)&&(!t2||u.tglL<=t2)&&(!aKet||u.ket===aKet)&&(!aPos||u.frRr===aPos));
+const mMap={};
+dataLepas.forEach(u=>{
+if(!mMap[u.merk])mMap[u.merk]={qty:0,kms:[],haris:[]};
+mMap[u.merk].qty++;mMap[u.merk].kms.push(u.totKm);mMap[u.merk].haris.push(u.hari);
+});
+const tbMA=document.getElementById('tbMerkAnalisa');const tfMA=document.getElementById('tfMerkAnalisa');
+tbMA.innerHTML='';tfMA.innerHTML='';
+const merkEntries=Object.entries(mMap).sort((a,b)=>b[1].qty-a[1].qty);
+if(!merkEntries.length){const c=tbMA.insertRow().insertCell();c.colSpan=7;c.style.textAlign='center';c.textContent='Tidak ada data sesuai filter.';}
+else{
+let allKms=[],allHaris=[],totQty=0;
+merkEntries.forEach(([mk,v],i)=>{
+const low=Math.min(...v.kms),peak=Math.max(...v.kms),avgKm=Math.round(v.kms.reduce((a,b)=>a+b,0)/v.qty),avgHr=Math.round(v.haris.reduce((a,b)=>a+b,0)/v.qty);
+totQty+=v.qty;allKms.push(...v.kms);allHaris.push(...v.haris);
+const r=tbMA.insertRow();
+[i+1,mk,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id-ID')+' KM',avgKm.toLocaleString('id-ID')+' KM',avgHr+' Hari'].forEach(val=>{r.insertCell().textContent=val;});
+});
+const rf=tfMA.insertRow();
+['','TOTAL KESELURUHAN',totQty,Math.min(...allKms).toLocaleString('id-ID')+' KM',Math.max(...allKms).toLocaleString('id-ID')+' KM',Math.round(allKms.reduce((a,b)=>a+b,0)/totQty).toLocaleString('id-ID')+' KM',Math.round(allHaris.reduce((a,b)=>a+b,0)/totQty)+' Hari'].forEach(val=>{rf.insertCell().textContent=val;});
 }
 const qU=document.getElementById('qUnitAnalisa').value.toLowerCase();
 const uMap={};
 dataLepas.filter(u=>u.unit.toLowerCase().includes(qU)).forEach(u=>{
-if(!uMap[u.unit])uMap[u.unit]={qty:0,kms:new Array()};
-uMap[u.unit].qty++;uMap[u.unit].kms.push(u.totKm);
+const key=u.site+'|'+u.unit;
+if(!uMap[key])uMap[key]={site:u.site,unit:u.unit,qty:0,kms:[]};
+uMap[key].qty++;uMap[key].kms.push(u.totKm);
 });
-const tbUA=buatTabel('boxUnitAnalisa',new Array('No','No. Unit','Qty Ban','Low Lifetime (Min KM)','Peak Lifetime (Max KM)','Rata-rata Lifetime (KM)','Total KM Ban')).tbody;
-const unitEntries=Object.entries(uMap).sort((a,b)=>a.at(0).localeCompare(b.at(0)));
-if(!unitEntries.length){const c=tbUA.insertRow().insertCell();c.colSpan=7;c.style.textAlign='center';c.textContent='Belum ada data unit.';}
-unitEntries.forEach(([un,v],i)=>{
+const tbUA=document.getElementById('tbUnitAnalisa');tbUA.innerHTML='';
+const unitEntries=Object.values(uMap).sort((a,b)=>a.unit.localeCompare(b.unit));
+if(!unitEntries.length){const c=tbUA.insertRow().insertCell();c.colSpan=8;c.style.textAlign='center';c.textContent='Belum ada data unit.';}
+unitEntries.forEach((v,i)=>{
 const low=Math.min(...v.kms),peak=Math.max(...v.kms),tot=v.kms.reduce((a,b)=>a+b,0),avg=Math.round(tot/v.qty);
 const r=tbUA.insertRow();
-new Array(i+1,un,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id-ID')+' KM',avg.toLocaleString('id-ID')+' KM',tot.toLocaleString('id-ID')+' KM').forEach(val=>{r.insertCell().textContent=val;});
+[i+1,v.site,v.unit,v.qty,low.toLocaleString('id-ID')+' KM',peak.toLocaleString('id-ID')+' KM',avg.toLocaleString('id-ID')+' KM',tot.toLocaleString('id-ID')+' KM'].forEach(val=>{r.insertCell().textContent=val;});
 });
 const mekMap={};
 db.forEach(d=>{if(!d.mekanik)return;if(!mekMap[d.mekanik])mekMap[d.mekanik]={p:0,l:0};if(d.aktivitas==='PASANG')mekMap[d.mekanik].p++;else if(d.aktivitas==='LEPAS')mekMap[d.mekanik].l++;});
-const tbM=buatTabel('boxMek',new Array('No','Nama Mekanik','Total Pasang','Total Lepas','Total Pekerjaan')).tbody;
+const tbM=document.getElementById('tbMek');tbM.innerHTML='';
 Object.entries(mekMap).forEach(([nama,v],i)=>{
-const r=tbM.insertRow();new Array(i+1,nama,v.p,v.l,v.p+v.l).forEach(val=>{r.insertCell().textContent=val;});
+const r=tbM.insertRow();[i+1,nama,v.p,v.l,v.p+v.l].forEach(val=>{r.insertCell().textContent=val;});
 });
 }
 function dlCsv(nama,hdr,rows){
@@ -377,13 +890,12 @@ const a=document.createElement('a');a.href=encodeURI(csv);a.download=nama;docume
 }
 function csvHarian(){
 if(!db.length)return alert('Data kosong!');
-dlCsv('Laporan_Harian_'+new Date().toISOString().slice(0,10)+'.csv',new Array('TANGGAL','AKTIVITAS','MEKANIK','UNIT','FR_RR','POSISI','MERK','SN_BAN','KM_UNIT','STATUS','HASIL','KET_LEPAS'),db.map(d=>new Array(d.tanggal,d.aktivitas,d.mekanik,d.unit,d.frRr,d.posisi,d.merk,d.snBan,d.km,d.status,d.keterangan,d.ketLepas||'-')));
+dlCsv('Laporan_Harian_'+new Date().toISOString().slice(0,10)+'.csv',['SITE','TANGGAL','AKTIVITAS','MEKANIK','UNIT','FR_RR','POSISI','MERK','SN_BAN','KM_UNIT','STATUS','HASIL','KET_LEPAS'],db.map(d=>[d.site||'PBUN',d.tanggal,d.aktivitas,d.mekanik,d.unit,d.frRr,d.posisi,d.merk,d.snBan,d.km,d.status,d.keterangan,d.ketLepas||'-']));
 }
 function csvUmur(){
 const u=hitungUmur();if(!u.length)return alert('Data SN kosong!');
-dlCsv('Rekap_Umur_Ban_'+new Date().toISOString().slice(0,10)+'.csv',new Array('SN_BAN','MERK','UNIT','POSISI','TGL_PASANG','KM_PASANG','TGL_LEPAS','KM_LEPAS','TOTAL_HARI','TOTAL_KM','STATUS_AKHIR','KET_LEPAS'),u.map(x=>new Array(x.sn,x.merk,x.unit,x.pos,x.tglP,x.kmP,x.tglL||'TERPASANG',x.kmL,x.hari,x.totKm,x.ket,x.ketL)));
+dlCsv('Rekap_Umur_Ban_'+new Date().toISOString().slice(0,10)+'.csv',['SITE','SN_BAN','MERK','UNIT','POSISI','TGL_PASANG','KM_PASANG','TGL_LEPAS','KM_LEPAS','TOTAL_HARI','TOTAL_KM','STATUS_AKHIR','KET_LEPAS'],u.map(x=>[x.site,x.sn,x.merk,x.unit,x.pos,x.tglP,x.kmP,x.tglL||'TERPASANG',x.kmL,x.hari,x.totKm,x.ket,x.ketL]));
 }
-renderAll();</script>
-<div class="footer">&copy; 2026 Rita Yuan. All rights reserved.</div>
+cekSesi();</script>
 </body>
 </html>

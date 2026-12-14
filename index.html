@@ -132,7 +132,47 @@ tfoot td{background:#e2e8f0;font-weight:700}
         <select id="qStsBan" onchange="renderAll()"><option value="">Semua Kondisi</option><option value="TERPASANG">MASIH TERPASANG</option><option value="SELESAI">SUDAH DILEPAS</option></select>
         <button type="button" class="btn btn-green" onclick="csvUmur()">Download Excel Umur Ban</button>
       </div>
-      <div class="tbl-box"><table><thead><tr><th>No</th><th>Site</th><th>SN Ban</th><th>Merk</th><th>Unit</th><th>Posisi</th><th>Tgl Pasang</th><th>KM Pasang</th><th>Tgl Lepas</th><th>KM Lepas</th><th>Total Hari</th><th>Total KM / HM</th><th>Status Akhir</th><th>Ket. Lepas</th></tr></thead><tbody id="tbUmur"></tbody></table></div>
+      <div class="tbl-box"><table><thead><tr><th>No</th><th>Site</th><th>SN Ban</th><th>Merk</th><th>Unit</th><th>Posisi</th><th>Tgl Pasang</th><th>KM Pasang</th><th>Tgl Lepas</th><th>KM Lepas</th><th>Total Hari</th><th>Total KM / HM</th><th>Status Akhir</th><div class="tbl-box"><table><thead><tr><th>No</th><th>Site</th><th>SN Ban</th><th>Merk</th><th>Unit (Pasang ➔ Lepas)</th><th>Posisi</th><th>Tgl Pasang</th><th>KM Pasang</th><th>Tgl Lepas</th><th>KM Lepas</th><th>Total Hari</th><th>Total KM / HM</th><th>Status Akhir</th><th>Ket. Lepas</th><th>Remarks</th></tr></thead><tbody id="tbUmur"></tbody></table></div>
+Gunakan kode dengan hati-hati.
+
+Langkah 2: Update Logika hitungUmur() & tbUmur di Bagian <script>
+
+1. Masih di editor GitHub, cari fungsi function hitungUmur(){ sampai bagian um.forEach((u,i)=>{...}); (sekitar baris 225–245).
+2. Ganti mulai dari function hitungUmur(){ sampai penutup um.forEach((u,i)=>{...}); dengan kode di bawah ini:
+javascript
+function hitungUmur(){
+  const m={};[...db].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
+    if(!d.snBan||d.snBan==='-')return;
+    if(!m[d.snBan])m[d.snBan]={site:d.site||'PBUN',sn:d.snBan,merk:d.merk,unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
+    if(d.aktivitas==='PASANG'){
+      Object.assign(m[d.snBan],{site:d.site||'PBUN',tglP:d.tanggal,kmP:d.km,unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'});
+    }else if(d.aktivitas==='LEPAS'){
+      Object.assign(m[d.snBan],{tglL:d.tanggal,kmL:d.km,unitL:d.unit,ket:d.keterangan,ketL:d.ketLepas||'-'});
+    }
+  });
+  const hi=new Date().toISOString().slice(0,10);
+  return Object.values(m).map(r=>{
+    const pindah=Boolean(r.tglL && r.unitP && r.unitL && r.unitP!==r.unitL);
+    const unitTxt=pindah?(r.unitP+' ➔ '+r.unitL):(r.unitP||r.unitL||'-');
+    const rem=pindah?'⚠️ PINDAH UNIT (UNTRACKED)':(r.tglL?'✅ NORMAL':'🔵 RUNNING');
+    return {...r,unit:unitTxt,pindah,rem,hari:r.tglP?Math.max(0,Math.round((new Date(r.tglL||hi)-new Date(r.tglP))/86400000)):0,totKm:(r.tglL&&r.kmL>=r.kmP)?(r.kmL-r.kmP):0,selesai:Boolean(r.tglL)};
+  });
+}
+Gunakan kode dengan hati-hati.
+3. Kemudian cari bagian baris render tabel umur (um.forEach((u,i)=>{...});) tepat di bawahnya, dan ganti dengan:
+javascript
+  um.forEach((u,i)=>{
+    const r=tbU.insertRow();
+    [i+1,u.site,u.sn,u.merk,u.unit,u.pos,u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL,u.rem].forEach((v,ci)=>{
+      const c=r.insertCell();
+      if(ci===14 && u.pindah){c.style.background='#fef08a';c.style.color='#854d0e';c.style.fontWeight='700';}
+      c.textContent=v;
+    });
+  });
+Gunakan kode dengan hati-hati.
+4. Klik Commit changes > tunggu 15 detik > refresh browser Anda (Ctrl + Shift + R).
+Apakah Anda ingin saya buatkan juga filter khusus "Pindah Unit" di tab Rekap Umur Ban agar semua ban dengan remarks ⚠️ PINDAH UNIT bisa langsung ditarik dalam satu klik?
+</tbody></table></div>
     </div>
   </div>
   <div id="analisaTab" class="tab-panel hide">

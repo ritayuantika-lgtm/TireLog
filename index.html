@@ -318,7 +318,6 @@ function renderAll(){
     if(qSn&&![u.sn,u.merk,u.unit,u.site].join(' ').toLowerCase().includes(qSn))return false;
     return true;
   });
-
   const tbU=document.getElementById('tbUmur');tbU.innerHTML='';
   um.forEach((u,i)=>{
     const r=tbU.insertRow();

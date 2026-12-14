@@ -302,9 +302,16 @@ function renderAll(){
   const tbH=document.getElementById('tbHarian');tbH.innerHTML='';
   filt.slice().reverse().forEach((d,i)=>{
     const r=tbH.insertRow();
-    const tag=`<span class="tag ${d.aktivitas==='PASANG'?'t-pas':'t-lep'}">${d.aktivitas}</span>`;
-    const btn=`<button class="btn-red" onclick="hapusData('${d.id}')">Hapus</button>`;
-    [i+1,d.site,d.tanggal,tag,d.mekanik,d.unit,(d.posisi||'-').split(' ')[0],d.merk,d.snBan,Number(d.km).toLocaleString('id-ID'),d.status,d.keterangan,d.ketLepas||'-',btn].forEach((v,ci)=>{
+    const tag='<span class="tag '+(d.aktivitas==='PASANG'?'t-pas':'t-lep')+'">'+d.aktivitas+'</span>';
+    const btn='<button type="button" class="btn-amber" style="padding:4px 8px;font-size:.78rem;border:none;border-radius:4px;cursor:pointer;margin-right:4px" onclick="editData(\''+d.id+'\')">Edit</button>'
+             +'<button type="button" class="btn-red" onclick="hapusData(\''+d.id+'\')">Hapus</button>';
+    const cols=[
+      i+1, d.site, d.tanggal, tag, d.mekanik, d.unit,
+      (d.posisi||'-').split(' ')[0], d.merk, d.snBan,
+      Number(d.km).toLocaleString('id-ID'), d.status,
+      d.keterangan, d.ketLepas||'-', btn
+    ];
+    cols.forEach((v,ci)=>{
       const c=r.insertCell();
       if(ci===3||ci===13)c.innerHTML=v;else c.textContent=v;
     });

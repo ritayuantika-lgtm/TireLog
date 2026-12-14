@@ -124,55 +124,43 @@ tfoot td{background:#e2e8f0;font-weight:700}
       <div class="tbl-box"><table><thead><tr><th>No</th><th>Site</th><th>Tanggal</th><th>Aktivitas</th><th>Mekanik</th><th>Unit</th><th>Posisi</th><th>Merk</th><th>SN Ban</th><th>KM/HM Unit</th><th>Status</th><th>Hasil</th><th>Ket. Lepas</th><th>Aksi</th></tr></thead><tbody id="tbHarian"></tbody></table></div>
     </div>
   </div>
-  <div id="umur" class="tab-panel hide">
+   <div id="umur" class="tab-panel hide">
     <div class="card">
       <h2>Rekap Umur Ban (Otomatis Hitung Total Hari &amp; Total KM)</h2>
       <div class="filters">
         <input type="text" id="qSn" placeholder="Cari SN Ban, Merk, Unit..." onkeyup="renderAll()">
-        <select id="qStsBan" onchange="renderAll()"><option value="">Semua Kondisi</option><option value="TERPASANG">MASIH TERPASANG</option><option value="SELESAI">SUDAH DILEPAS</option></select>
+        <select id="qStsBan" onchange="renderAll()">
+          <option value="">Semua Kondisi</option>
+          <option value="TERPASANG">MASIH TERPASANG</option>
+          <option value="SELESAI">SUDAH DILEPAS</option>
+          <option value="PINDAH">⚠️ PINDAH UNIT</option>
+        </select>
         <button type="button" class="btn btn-green" onclick="csvUmur()">Download Excel Umur Ban</button>
       </div>
-      <div class="tbl-box"><table><thead><tr><th>No</th><th>Site</th><th>SN Ban</th><th>Merk</th><th>Unit</th><th>Posisi</th><th>Tgl Pasang</th><th>KM Pasang</th><th>Tgl Lepas</th><th>KM Lepas</th><th>Total Hari</th><th>Total KM / HM</th><th>Status Akhir</th><div class="tbl-box"><table><thead><tr><th>No</th><th>Site</th><th>SN Ban</th><th>Merk</th><th>Unit (Pasang ➔ Lepas)</th><th>Posisi</th><th>Tgl Pasang</th><th>KM Pasang</th><th>Tgl Lepas</th><th>KM Lepas</th><th>Total Hari</th><th>Total KM / HM</th><th>Status Akhir</th><th>Ket. Lepas</th><th>Remarks</th></tr></thead><tbody id="tbUmur"></tbody></table></div>
-Gunakan kode dengan hati-hati.
-
-Langkah 2: Update Logika hitungUmur() & tbUmur di Bagian <script>
-
-1. Masih di editor GitHub, cari fungsi function hitungUmur(){ sampai bagian um.forEach((u,i)=>{...}); (sekitar baris 225–245).
-2. Ganti mulai dari function hitungUmur(){ sampai penutup um.forEach((u,i)=>{...}); dengan kode di bawah ini:
-javascript
-function hitungUmur(){
-  const m={};[...db].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
-    if(!d.snBan||d.snBan==='-')return;
-    if(!m[d.snBan])m[d.snBan]={site:d.site||'PBUN',sn:d.snBan,merk:d.merk,unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
-    if(d.aktivitas==='PASANG'){
-      Object.assign(m[d.snBan],{site:d.site||'PBUN',tglP:d.tanggal,kmP:d.km,unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'});
-    }else if(d.aktivitas==='LEPAS'){
-      Object.assign(m[d.snBan],{tglL:d.tanggal,kmL:d.km,unitL:d.unit,ket:d.keterangan,ketL:d.ketLepas||'-'});
-    }
-  });
-  const hi=new Date().toISOString().slice(0,10);
-  return Object.values(m).map(r=>{
-    const pindah=Boolean(r.tglL && r.unitP && r.unitL && r.unitP!==r.unitL);
-    const unitTxt=pindah?(r.unitP+' ➔ '+r.unitL):(r.unitP||r.unitL||'-');
-    const rem=pindah?'⚠️ PINDAH UNIT (UNTRACKED)':(r.tglL?'✅ NORMAL':'🔵 RUNNING');
-    return {...r,unit:unitTxt,pindah,rem,hari:r.tglP?Math.max(0,Math.round((new Date(r.tglL||hi)-new Date(r.tglP))/86400000)):0,totKm:(r.tglL&&r.kmL>=r.kmP)?(r.kmL-r.kmP):0,selesai:Boolean(r.tglL)};
-  });
-}
-Gunakan kode dengan hati-hati.
-3. Kemudian cari bagian baris render tabel umur (um.forEach((u,i)=>{...});) tepat di bawahnya, dan ganti dengan:
-javascript
-  um.forEach((u,i)=>{
-    const r=tbU.insertRow();
-    [i+1,u.site,u.sn,u.merk,u.unit,u.pos,u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL,u.rem].forEach((v,ci)=>{
-      const c=r.insertCell();
-      if(ci===14 && u.pindah){c.style.background='#fef08a';c.style.color='#854d0e';c.style.fontWeight='700';}
-      c.textContent=v;
-    });
-  });
-Gunakan kode dengan hati-hati.
-4. Klik Commit changes > tunggu 15 detik > refresh browser Anda (Ctrl + Shift + R).
-Apakah Anda ingin saya buatkan juga filter khusus "Pindah Unit" di tab Rekap Umur Ban agar semua ban dengan remarks ⚠️ PINDAH UNIT bisa langsung ditarik dalam satu klik?
-</tbody></table></div>
+      <div class="tbl-box">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Site</th>
+              <th>SN Ban</th>
+              <th>Merk</th>
+              <th>Unit (Pasang ➔ Lepas)</th>
+              <th>Posisi</th>
+              <th>Tgl Pasang</th>
+              <th>KM Pasang</th>
+              <th>Tgl Lepas</th>
+              <th>KM Lepas</th>
+              <th>Total Hari</th>
+              <th>Total KM / HM</th>
+              <th>Status Akhir</th>
+              <th>Ket. Lepas</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="tbUmur"></tbody>
+        </table>
+      </div>
     </div>
   </div>
   <div id="analisaTab" class="tab-panel hide">
@@ -203,8 +191,9 @@ Apakah Anda ingin saya buatkan juga filter khusus "Pindah Unit" di tab Rekap Umu
   </div>
   <div class="footer">&copy; 2026 Rita Yuan. All rights reserved.</div>
 </div>
+
 <script>
-const API_URL='https://google.com';
+const API_URL='GANTI_DENGAN_URL_GOOGLE_APPS_SCRIPT_ANDA';
 document.getElementById('tgl').valueAsDate=new Date();
 let dbAll=JSON.parse(localStorage.getItem('dataWorkshopOffline'))||[];
 let db=[];
@@ -212,90 +201,144 @@ const AKUN={rita:{p:'1234',s:'ALL',n:'Admin Pusat'},pbun:{p:'pbun123',s:'PBUN',n
 let usr=JSON.parse(sessionStorage.getItem('wsUser'))||null;
 const ALASAN=['BOCOR','DIKANIBAL','HALUS','INNER LINNER CRACK','KANIBAL','KAWAT KELUAR','KEBAKAR KENA KAMPAS','KENA BAK','LEAKING WORN OUT','MELEDAK','MENGELEMBUNG','MENGELUPAS','PECAH KARENA TIEROD','ROBEK SIDE WHEEL','ROBEK SIDE WHEEL DAN TAPAK BOCOR','ROTASI','SHOULDER CUT','SIDEWALL CUT','SIDEWALL CUT TERKENA TIE ROD','SOBEK','TAPAK 0 MM','TAPAK TIPIS','TERKENA BATU','TIDAK ADA KETERANGAN','TIDAK ADA LAPORAN','TREAD CUT','TREAD RUSAK, SIDEWALL CUT','UNTUK BAN STORING','WORN OUT'];
 
-function cekSesi(){
-  if(!usr){document.getElementById('loginBox').classList.remove('hide');return;}
-  document.getElementById('loginBox').classList.add('hide');
-  document.getElementById('lblSite').textContent=usr.s==='ALL'?'SEMUA SITE':usr.s;
-  document.getElementById('lblUser').textContent=usr.n;
-  const si=document.getElementById('siteInput'),qs=document.getElementById('qSite');
-  if(usr.s!=='ALL'){si.value=usr.s;si.disabled=true;qs.value=usr.s;qs.classList.add('hide');}
-  else{si.disabled=false;qs.classList.remove('hide');}
-  saring();muatSheets();
+function cekLogin(){
+  if(usr){
+    document.getElementById('loginBox').classList.add('hide');
+    document.getElementById('lblSite').textContent=usr.s;
+    document.getElementById('lblUser').textContent=usr.n;
+    const sIn=document.getElementById('siteInput');
+    if(usr.s!=='ALL'){sIn.value=usr.s;sIn.disabled=true;}else{sIn.disabled=false;}
+    filterSite();
+  }else{
+    document.getElementById('loginBox').classList.remove('hide');
+  }
 }
-function saring(){db=usr.s==='ALL'?dbAll:dbAll.filter(d=>(d.site||'PBUN')===usr.s);renderAll();}
+
 function prosesLogin(e){
   e.preventDefault();
-  const u=document.getElementById('inUser').value.trim().toLowerCase(),p=document.getElementById('inPass').value.trim();
-  if(AKUN[u]&&AKUN[u].p===p){usr={u,...AKUN[u]};sessionStorage.setItem('wsUser',JSON.stringify(usr));cekSesi();}
-  else alert('Username atau Password salah!');
+  const u=document.getElementById('inUser').value.trim().toLowerCase();
+  const p=document.getElementById('inPass').value;
+  if(AKUN[u]&&AKUN[u].p===p){
+    usr=AKUN[u];
+    sessionStorage.setItem('wsUser',JSON.stringify(usr));
+    cekLogin();
+  }else{alert('Username atau Password salah!');}
 }
-function logout(){sessionStorage.removeItem('wsUser');usr=null;cekSesi();}
-async function muatSheets(){
-  const st=document.getElementById('syncStatus');st.textContent='⏳ Sinkronisasi...';
-  try{
-    const r=await fetch(API_URL),d=await r.json();
-    if(Array.isArray(d)){dbAll=d.reverse().map(x=>({...x,tanggal:String(x.tanggal).slice(0,10)}));localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));saring();st.textContent='✅ Terhubung Sheets';}
-  }catch(e){st.textContent='⚠️ Mode Offline';}
+
+function logout(){sessionStorage.removeItem('wsUser');usr=null;cekLogin();}
+
+function bukaTab(id,el){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hide'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.remove('hide');
+  el.classList.add('active');
 }
-function bukaTab(id,b){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hide'));document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.remove('hide');b.classList.add('active');renderAll();}
-function autoSn(){const v=document.getElementById('sn').value.trim().toUpperCase(),f=db.find(d=>d.snBan===v);if(f){if(!document.getElementById('merk').value)document.getElementById('merk').value=f.merk;if(!document.getElementById('unit').value)document.getElementById('unit').value=f.unit;if(f.posisi)document.getElementById('pos').value=f.posisi;}}
-document.getElementById('fWorkshop').addEventListener('submit',async function(e){
-  e.preventDefault();const b=document.getElementById('btnSimpan');b.disabled=true;b.textContent='Menyimpan...';
-  const p=document.getElementById('pos').value,fr=p.startsWith('F')?'DEPAN':(p.startsWith('R')?'BELAKANG':'SPARE');
-  const it={id:Date.now(),site:document.getElementById('siteInput').value,tanggal:document.getElementById('tgl').value,aktivitas:document.getElementById('akt').value,mekanik:document.getElementById('mek').value.trim().toUpperCase(),unit:document.getElementById('unit').value.trim().toUpperCase(),posisi:p,frRr:fr,merk:document.getElementById('merk').value.trim().toUpperCase(),snBan:document.getElementById('sn').value.trim().toUpperCase(),km:Number(document.getElementById('km').value)||0,status:document.getElementById('sts').value,keterangan:document.getElementById('ket').value,ketLepas:document.getElementById('ketLepas').value.trim().toUpperCase()||'-'};
-  dbAll.unshift(it);localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));saring();
-  try{await fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(it)});document.getElementById('syncStatus').textContent='✅ Terkirim ke Sheets';}catch(e){}
-  this.reset();document.getElementById('tgl').valueAsDate=new Date();if(usr.s!=='ALL')document.getElementById('siteInput').value=usr.s;b.disabled=false;b.textContent='+ Simpan Laporan';
-});
-async function hapus(id){if(!confirm('Hapus data ini?'))return;dbAll=dbAll.filter(x=>x.id!==id);localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));saring();try{await fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({aksi:'HAPUS',id})});}catch(e){}}
-function importCsv(e){
-  const file=e.target.files[0];if(!file)return;const reader=new FileReader();
-  reader.onload=async function(ev){
-    const lines=ev.target.result.split(/\r?\n/).filter(l=>l.trim());let masuk=0;
-    for(let idx=0;idx<lines.length;idx++){
-      const sep=lines[idx].includes(';')?';':',',c=lines[idx].split(sep).map(x=>x.replace(/^"|"$/g,'').trim());
-      if(idx===0&&(c[0].toUpperCase().includes('SITE')||c[0].toUpperCase().includes('TANGGAL')))continue;
-      if(c.length>=8){
-        const hasSite=['PBUN','KM38','KORAL'].includes(c[0].toUpperCase()),off=hasSite?1:0,pos=c[4+off]||'-',fr=c[3+off]||(pos.startsWith('F')?'DEPAN':(pos.startsWith('R')?'BELAKANG':'SPARE'));
-        const item={id:Date.now()+idx,site:hasSite?c[0].toUpperCase():(usr.s==='ALL'?'PBUN':usr.s),tanggal:c[0+off],aktivitas:(c[1+off]||'PASANG').toUpperCase(),mekanik:(c[2+off]||'-').toUpperCase(),unit:(c[3+off]||'-').toUpperCase(),frRr:fr.toUpperCase(),posisi:pos,merk:(c[5+off]||'-').toUpperCase(),snBan:(c[6+off]||'-').toUpperCase(),km:Number(String(c[7+off]||'0').replace(/\D/g,''))||0,status:(c[8+off]||'BARU').toUpperCase(),keterangan:(c[9+off]||'RUNNING').toUpperCase(),ketLepas:(c[10+off]||'-').toUpperCase()};
-        dbAll.unshift(item);fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)}).catch(()=>{});masuk++;
-      }
+
+function filterSite(){
+  db=(usr&&usr.s!=='ALL')?dbAll.filter(x=>x.site===usr.s):[...dbAll];
+  isiDatalist();
+  renderAll();
+}
+
+function isiDatalist(){
+  const set=(id,arr)=>{document.getElementById(id).innerHTML=[...new Set(arr.filter(Boolean))].sort().map(v=>`<option value="${v}">`).join('');};
+  set('dlMek',db.map(x=>x.mekanik));
+  set('dlUnit',db.map(x=>x.unit));
+  set('dlMerk',db.map(x=>x.merk));
+  set('dlSn',db.map(x=>x.snBan));
+  if(document.getElementById('dlAlasan'))set('dlAlasan',ALASAN);
+}
+
+function autoSn(){
+  const sn=document.getElementById('sn').value.trim().toUpperCase();
+  const last=[...db].reverse().find(x=>x.snBan===sn);
+  if(last){
+    document.getElementById('merk').value=last.merk||'';
+    if(document.getElementById('akt').value==='LEPAS'){
+      document.getElementById('unit').value=last.unit||'';
+      document.getElementById('pos').value=last.posisi||'F1 (Depan Kiri)';
     }
-    localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));saring();alert('Berhasil import '+masuk+' baris data!');e.target.value='';
-  };reader.readAsText(file);
+  }
 }
+
 function hitungUmur(){
-  const m={};[...db].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{if(!d.snBan||d.snBan==='-')return;if(!m[d.snBan])m[d.snBan]={site:d.site||'PBUN',sn:d.snBan,merk:d.merk,unit:d.unit,frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};if(d.aktivitas==='PASANG'){Object.assign(m[d.snBan],{site:d.site||'PBUN',tglP:d.tanggal,kmP:d.km,unit:d.unit,frRr:d.frRr||'-',pos:d.posisi,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'});}else if(d.aktivitas==='LEPAS'){Object.assign(m[d.snBan],{tglL:d.tanggal,kmL:d.km,ket:d.keterangan,ketL:d.ketLepas||'-'});}});
+  const m={};[...db].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
+    if(!d.snBan||d.snBan==='-')return;
+    if(!m[d.snBan])m[d.snBan]={site:d.site||'PBUN',sn:d.snBan,merk:d.merk,unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
+    if(d.aktivitas==='PASANG'){
+      Object.assign(m[d.snBan],{site:d.site||'PBUN',tglP:d.tanggal,kmP:d.km,unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'});
+    }else if(d.aktivitas==='LEPAS'){
+      Object.assign(m[d.snBan],{tglL:d.tanggal,kmL:d.km,unitL:d.unit,ket:d.keterangan,ketL:d.ketLepas||'-'});
+    }
+  });
   const hi=new Date().toISOString().slice(0,10);
-  return Object.values(m).map(r=>({...r,hari:r.tglP?Math.max(0,Math.round((new Date(r.tglL||hi)-new Date(r.tglP))/86400000)):0,totKm:(r.tglL&&r.kmL>=r.kmP)?(r.kmL-r.kmP):0,selesai:Boolean(r.tglL)}));
+  return Object.values(m).map(r=>{
+    const pindah=Boolean(r.tglL && r.unitP && r.unitL && r.unitP!==r.unitL);
+    const unitTxt=pindah?(r.unitP+' ➔ '+r.unitL):(r.unitP||r.unitL||'-');
+    const rem=pindah?'⚠️ PINDAH UNIT (UNTRACKED)':(r.tglL?'✅ NORMAL':'🔵 RUNNING');
+    return {...r,unit:unitTxt,pindah,rem,hari:r.tglP?Math.max(0,Math.round((new Date(r.tglL||hi)-new Date(r.tglP))/86400000)):0,totKm:(r.tglL&&r.kmL>=r.kmP)?(r.kmL-r.kmP):0,selesai:Boolean(r.tglL)};
+  });
 }
+
 function renderAll(){
-  ['dlMek','dlUnit','dlMerk','dlSn'].forEach((id,i)=>{const k=['mekanik','unit','merk','snBan'][i],dl=document.getElementById(id);dl.innerHTML='';[...new Set(db.map(d=>d[k]).filter(v=>v&&v!=='-'))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o);});});
-  const dlK=document.getElementById('dlKetLepas');dlK.innerHTML='';[...new Set([...ALASAN,...db.map(d=>d.ketLepas).filter(v=>v&&v!=='-')])].sort().forEach(v=>{const o=document.createElement('option');o.value=v;dlK.appendChild(o);});
-  const qs=document.getElementById('qSite').value,q=document.getElementById('qCari').value.toLowerCase(),qa=document.getElementById('qAkt').value,qp=document.getElementById('qPos').value;
-  const fil=db.filter(d=>(!qs||(d.site||'PBUN')===qs)&&(!qa||d.aktivitas===qa)&&(!qp||(qp==='DEPAN'||qp==='BELAKANG'?d.frRr===qp:d.posisi.startsWith(qp)))&&Object.values(d).some(v=>String(v).toLowerCase().includes(q)));
-  document.getElementById('cTot').textContent=fil.length;document.getElementById('cPas').textContent=fil.filter(d=>d.aktivitas==='PASANG').length;document.getElementById('cLep').textContent=fil.filter(d=>d.aktivitas==='LEPAS').length;
-  const tb=document.getElementById('tbHarian');tb.innerHTML='';if(!fil.length)tb.insertRow().insertCell().textContent='Belum ada data.';
-  fil.forEach((d,i)=>{const r=tb.insertRow();[i+1,d.site||'PBUN',d.tanggal,d.aktivitas,d.mekanik,d.unit,d.posisi,d.merk,d.snBan,d.km.toLocaleString('id-ID'),d.status,d.keterangan,d.ketLepas||'-',''].forEach((v,ci)=>{const c=r.insertCell();if(ci===3){const s=document.createElement('span');s.className='tag '+(v==='PASANG'?'t-pas':'t-lep');s.textContent=v;c.appendChild(s);}else if(ci===13){const b=document.createElement('button');b.className='btn-red';b.textContent='Hapus';b.onclick=()=>hapus(d.id);c.appendChild(b);}else c.textContent=v;});});
-  const su=hitungUmur(),qSn=document.getElementById('qSn').value.toLowerCase(),qS=document.getElementById('qStsBan').value;
-  const um=su.filter(u=>[u.site,u.sn,u.merk,u.unit,u.ketL].some(v=>String(v).toLowerCase().includes(qSn))&&(!qS||(qS==='SELESAI'?u.selesai:!u.selesai)));
-  const tbU=document.getElementById('tbUmur');tbU.innerHTML='';if(!um.length)tbU.insertRow().insertCell().textContent='Belum ada data.';
-  um.forEach((u,i)=>{const r=tbU.insertRow();[i+1,u.site,u.sn,u.merk,u.unit,u.pos,u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL].forEach(v=>r.insertCell().textContent=v);});
- const t1=document.getElementById('aTgl1').value,t2=document.getElementById('aTgl2').value,aK=document.getElementById('aKet').value,aP=document.getElementById('aPos').value;
-  const dl=su.filter(u=>u.selesai&&(!t1||u.tglL>=t1)&&(!t2||u.tglL<=t2)&&(!aK||u.ket===aK)&&(!aP||u.frRr===aP));
-  const mm={};dl.forEach(u=>{if(!mm[u.merk])mm[u.merk]={q:0,k:[],h:[]};mm[u.merk].q++;mm[u.merk].k.push(u.totKm);mm[u.merk].h.push(u.hari);});
-  const tbM=document.getElementById('tbMerkAnalisa'),tfM=document.getElementById('tfMerkAnalisa');tbM.innerHTML='';tfM.innerHTML='';
-  const me=Object.entries(mm).sort((a,b)=>b[1].q-a[1].q);
-  if(me.length){let ak=[],ah=[],tq=0;me.forEach(([mk,v],i)=>{tq+=v.q;ak.push(...v.k);ah.push(...v.h);const r=tbM.insertRow();[i+1,mk,v.q,Math.min(...v.k).toLocaleString('id-ID')+' KM',Math.max(...v.k).toLocaleString('id-ID')+' KM',Math.round(v.k.reduce((a,b)=>a+b,0)/v.q).toLocaleString('id-ID')+' KM',Math.round(v.h.reduce((a,b)=>a+b,0)/v.q)+' Hari'].forEach(x=>r.insertCell().textContent=x);});const rf=tfM.insertRow();['','TOTAL',tq,Math.min(...ak).toLocaleString('id-ID')+' KM',Math.max(...ak).toLocaleString('id-ID')+' KM',Math.round(ak.reduce((a,b)=>a+b,0)/tq).toLocaleString('id-ID')+' KM',Math.round(ah.reduce((a,b)=>a+b,0)/tq)+' Hari'].forEach(x=>rf.insertCell().textContent=x);}
-  const qU=document.getElementById('qUnitAnalisa').value.toLowerCase(),um2={};dl.filter(u=>u.unit.toLowerCase().includes(qU)).forEach(u=>{const k=u.site+'|'+u.unit;if(!um2[k])um2[k]={s:u.site,u:u.unit,q:0,k:[]};um2[k].q++;um2[k].k.push(u.totKm);});
-  const tbUA=document.getElementById('tbUnitAnalisa');tbUA.innerHTML='';Object.values(um2).forEach((v,i)=>{const t=v.k.reduce((a,b)=>a+b,0),r=tbUA.insertRow();[i+1,v.s,v.u,v.q,Math.min(...v.k).toLocaleString('id-ID')+' KM',Math.max(...v.k).toLocaleString('id-ID')+' KM',Math.round(t/v.q).toLocaleString('id-ID')+' KM',t.toLocaleString('id-ID')+' KM'].forEach(x=>r.insertCell().textContent=x);});
-  const mkM={};db.forEach(d=>{if(!d.mekanik)return;if(!mkM[d.mekanik])mkM[d.mekanik]={p:0,l:0};if(d.aktivitas==='PASANG')mkM[d.mekanik].p++;else if(d.aktivitas==='LEPAS')mkM[d.mekanik].l++;});
-  const tbMk=document.getElementById('tbMek');tbMk.innerHTML='';Object.entries(mkM).forEach(([n,v],i)=>{const r=tbMk.insertRow();[i+1,n,v.p,v.l,v.p+v.l].forEach(x=>r.insertCell().textContent=x);});
+  const qS=document.getElementById('qSite').value;
+  const qC=document.getElementById('qCari').value.toLowerCase();
+  const qA=document.getElementById('qAkt').value;
+  const qP=document.getElementById('qPos').value;
+  const filt=db.filter(d=>{
+    if(qS&&d.site!==qS)return false;
+    if(qA&&d.aktivitas!==qA)return false;
+    if(qP==='DEPAN'&&!d.posisi.startsWith('F'))return false;
+    if(qP==='BELAKANG'&&!d.posisi.startsWith('R'))return false;
+    if(qP&&qP!=='DEPAN'&&qP!=='BELAKANG'&&!d.posisi.startsWith(qP))return false;
+    if(qC&&![d.snBan,d.merk,d.unit,d.ketLepas,d.mekanik].join(' ').toLowerCase().includes(qC))return false;
+    return true;
+  });
+
+  document.getElementById('cTot').textContent=filt.length;
+  document.getElementById('cPas').textContent=filt.filter(x=>x.aktivitas==='PASANG').length;
+  document.getElementById('cLep').textContent=filt.filter(x=>x.aktivitas==='LEPAS').length;
+
+  const tbH=document.getElementById('tbHarian');tbH.innerHTML='';
+  filt.slice().reverse().forEach((d,i)=>{
+    const r=tbH.insertRow();
+    const tag=`<span class="tag ${d.aktivitas==='PASANG'?'t-pas':'t-lep'}">${d.aktivitas}</span>`;
+    const btn=`<button class="btn-red" onclick="hapusData('${d.id}')">Hapus</button>`;
+    [i+1,d.site,d.tanggal,tag,d.mekanik,d.unit,d.posisi,d.merk,d.snBan,Number(d.km).toLocaleString('id-ID'),d.status,d.keterangan,d.ketLepas||'-',btn].forEach((v,ci)=>{
+      const c=r.insertCell();
+      if(ci===3||ci===13)c.innerHTML=v;else c.textContent=v;
+    });
+  });
+
+  const qSn=document.getElementById('qSn').value.toLowerCase();
+  const qSts=document.getElementById('qStsBan').value;
+  const um=hitungUmur().filter(u=>{
+    if(qSts==='TERPASANG'&&u.selesai)return false;
+    if(qSts==='SELESAI'&&!u.selesai)return false;
+    if(qSts==='PINDAH'&&!u.pindah)return false;
+    if(qSn&&![u.sn,u.merk,u.unit,u.site].join(' ').toLowerCase().includes(qSn))return false;
+    return true;
+  });
+
+  const tbU=document.getElementById('tbUmur');tbU.innerHTML='';
+  um.forEach((u,i)=>{
+    const r=tbU.insertRow();
+    [i+1,u.site,u.sn,u.merk,u.unit,u.pos,u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL,u.rem].forEach((v,ci)=>{
+const c=r.insertCell();
+if(ci===14 && u.pindah){c.style.background='#fef08a';c.style.color='#854d0e';c.style.fontWeight='700';}
+c.textContent=v;
+});
+});
 }
-function dlCsv(n,h,r){const a=document.createElement('a');a.href=encodeURI('data:text/csv;charset=utf-8,'+h.join(';')+'\n'+r.map(x=>x.join(';')).join('\n'));a.download=n;document.body.appendChild(a);a.click();document.body.removeChild(a);}
-function csvHarian(){if(!db.length)return alert('Kosong!');dlCsv('Laporan_Harian.csv',['SITE','TANGGAL','AKTIVITAS','MEKANIK','UNIT','FR_RR','POSISI','MERK','SN_BAN','KM_UNIT','STATUS','HASIL','KET_LEPAS'],db.map(d=>[d.site||'PBUN',d.tanggal,d.aktivitas,d.mekanik,d.unit,d.frRr,d.posisi,d.merk,d.snBan,d.km,d.status,d.keterangan,d.ketLepas||'-']));}
-function csvUmur(){const u=hitungUmur();if(!u.length)return alert('Kosong!');dlCsv('Rekap_Umur_Ban.csv',['SITE','SN_BAN','MERK','UNIT','POSISI','TGL_PASANG','KM_PASANG','TGL_LEPAS','KM_LEPAS','TOTAL_HARI','TOTAL_KM','STATUS_AKHIR','KET_LEPAS'],u.map(x=>[x.site,x.sn,x.merk,x.unit,x.pos,x.tglP,x.kmP,x.tglL||'TERPASANG',x.kmL,x.hari,x.totKm,x.ket,x.ketL]));}
-cekSesi();
+function csvUmur(){
+const rows=[['No','Site','SN Ban','Merk','Unit','Posisi','Tgl Pasang','KM Pasang','Tgl Lepas','KM Lepas','Total Hari','Total KM','Status Akhir','Ket Lepas','Remarks']];
+hitungUmur().forEach((u,i)=>rows.push([i+1,u.site,u.sn,u.merk,u.unit,u.pos,u.tglP,u.kmP,u.tglL||'Terpasang',u.kmL,u.hari,u.totKm,u.ket,u.ketL,u.rem]));
+const csv=rows.map(r=>r.map(v=>"${String(v||'').replace(/"/g,'""')}").join(',')).join('\n');
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+a.download='Rekap_Umur_Ban.csv';a.click();
+}
+cekLogin();
 </script>
 </body>
 </html>

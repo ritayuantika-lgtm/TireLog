@@ -263,7 +263,7 @@ function autoSn(){
 function hitungUmur(){
   const m={};[...db].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
     if(!d.snBan||d.snBan==='-')return;
-       if(!m[d.snBan])m[d.snBan]={site:d.site||'PBUN',sn:d.snBan,merk:d.merk,uk:d.mekanik||'-',unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
+         if(!m[d.snBan])m[d.snBan]={site:d.site||'PBUN',sn:d.snBan,merk:d.merk,uk:d.mekanik||'-',unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
     if(d.aktivitas==='PASANG'){
       Object.assign(m[d.snBan],{site:d.site||'PBUN',uk:d.mekanik||'-',tglP:d.tanggal,kmP:d.km,unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'});
     }else if(d.aktivitas==='LEPAS'){

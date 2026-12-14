@@ -323,7 +323,7 @@ function renderAll(){
   const tbU=document.getElementById('tbUmur');tbU.innerHTML='';
   um.forEach((u,i)=>{
     const r=tbU.insertRow();
-    [i+1,u.site,u.sn,u.merk,u.unit,u.pos,u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL,u.rem].forEach((v,ci)=>{
+    [i+1,u.site,u.sn,u.merk,u.unit,(u.pos||'-').split(' ')[0],u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL,u.rem].forEach((v,ci)=>{
 const c=r.insertCell();
 if(ci===14 && u.pindah){c.style.background='#fef08a';c.style.color='#854d0e';c.style.fontWeight='700';}
 c.textContent=v;

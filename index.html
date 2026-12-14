@@ -304,7 +304,7 @@ function renderAll(){
     const r=tbH.insertRow();
     const tag=`<span class="tag ${d.aktivitas==='PASANG'?'t-pas':'t-lep'}">${d.aktivitas}</span>`;
     const btn=`<button class="btn-red" onclick="hapusData('${d.id}')">Hapus</button>`;
-    [i+1,d.site,d.tanggal,tag,d.mekanik,d.unit,d.posisi,d.merk,d.snBan,Number(d.km).toLocaleString('id-ID'),d.status,d.keterangan,d.ketLepas||'-',btn].forEach((v,ci)=>{
+    [i+1,d.site,d.tanggal,tag,d.mekanik,d.unit,(d.posisi||'-').split(' ')[0],d.merk,d.snBan,Number(d.km).toLocaleString('id-ID'),d.status,d.keterangan,d.ketLepas||'-',btn].forEach((v,ci)=>{
       const c=r.insertCell();
       if(ci===3||ci===13)c.innerHTML=v;else c.textContent=v;
     });

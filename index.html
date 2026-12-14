@@ -354,7 +354,105 @@ function csvUmur(){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='Rekap_Umur_Ban.csv';a.click();
+}function editData(idx){
+  const d=dbAll[idx];
+  if(!d){alert('Data tidak ditemukan!');return;}
+  let eidEl=document.getElementById('editId');
+  if(!eidEl){
+    eidEl=document.createElement('input');
+    eidEl.type='hidden';eidEl.id='editId';
+    document.getElementById('fWorkshop').appendChild(eidEl);
+  }
+  eidEl.value=idx;
+  document.getElementById('siteInput').value=d.site||'PBUN';
+  document.getElementById('tgl').value=d.tanggal||'';
+  document.getElementById('akt').value=d.aktivitas||'PASANG';
+  document.getElementById('mek').value=d.mekanik||'';
+  document.getElementById('unit').value=d.unit||'';
+  document.getElementById('pos').value=(d.posisi||'F1').split(' ')[0];
+  document.getElementById('merk').value=d.merk||'';
+  document.getElementById('sn').value=d.snBan||'';
+  document.getElementById('km').value=d.km||'';
+  document.getElementById('sts').value=d.status||'BARU';
+  document.getElementById('ket').value=d.keterangan||'RUNNING';
+  document.getElementById('ketLepas').value=d.ketLepas||'';
+  const b=document.getElementById('btnSimpan')||document.querySelector('#fWorkshop button[type="submit"]');
+  if(b){b.textContent='💾 Update Laporan';b.className='btn btn-amber';}
+  window.scrollTo({top:0,behavior:'smooth'});
 }
+
+function resetFormEdit(){
+  const eidEl=document.getElementById('editId');
+  if(eidEl)eidEl.value='';
+  document.getElementById('fWorkshop').reset();
+  document.getElementById('tgl').valueAsDate=new Date();
+  if(usr&&usr.s!=='ALL')document.getElementById('siteInput').value=usr.s;
+  const b=document.getElementById('btnSimpan')||document.querySelector('#fWorkshop button[type="submit"]');
+  if(b){b.textContent='+ Simpan Laporan';b.className='btn btn-blue';}
+}
+
+document.getElementById('fWorkshop').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const eidEl=document.getElementById('editId');
+  const eid=eidEl?eidEl.value:'';
+  const posVal=document.getElementById('pos').value;
+  const old=(eid!=='')?dbAll[Number(eid)]:null;
+  const rec={
+    id:(old&&old.id)?old.id:('ID-'+Date.now()),
+    site:document.getElementById('siteInput').value,
+    tanggal:document.getElementById('tgl').value,
+    aktivitas:document.getElementById('akt').value,
+    mekanik:document.getElementById('mek').value.trim().toUpperCase(),
+    unit:document.getElementById('unit').value.trim().toUpperCase(),
+    frRr:posVal.startsWith('F')?'FR':(posVal.startsWith('R')?'RR':'SPARE'),
+    posisi:posVal,
+    merk:document.getElementById('merk').value.trim().toUpperCase(),
+    snBan:document.getElementById('sn').value.trim().toUpperCase(),
+    km:Number(document.getElementById('km').value)||0,
+    status:document.getElementById('sts').value,
+    keterangan:document.getElementById('ket').value,
+    ketLepas:document.getElementById('ketLepas').value.trim().toUpperCase()
+  };
+  if(eid!==''){
+    dbAll.splice(Number(eid),1);
+    if(old&&old.id&&API_URL.startsWith('http'))fetch(API_URL,{method:'POST',body:JSON.stringify({action:'hapus',id:old.id})}).catch(()=>{});
+  }
+  dbAll.push(rec);
+  localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+  if(API_URL.startsWith('http')){
+    document.getElementById('syncStatus').textContent='Menyimpan...';
+    fetch(API_URL,{method:'POST',body:JSON.stringify({action:'simpan',data:rec})})
+      .then(()=>document.getElementById('syncStatus').textContent='Tersinkron')
+      .catch(()=>document.getElementById('syncStatus').textContent='Tersimpan Lokal');
+  }
+  resetFormEdit();
+  filterSite();
+});
+
+function hapusData(idx){
+  const d=dbAll[idx];
+  if(!d||!confirm('Hapus data laporan ini?'))return;
+  dbAll.splice(idx,1);
+  localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+  if(d.id&&API_URL.startsWith('http'))fetch(API_URL,{method:'POST',body:JSON.stringify({action:'hapus',id:d.id})}).catch(()=>{});
+  filterSite();
+}
+
+async function muatSheets(){
+  if(!API_URL.startsWith('http'))return;
+  document.getElementById('syncStatus').textContent='Memuat data...';
+  try{
+    const res=await fetch(API_URL);
+    const json=await res.json();
+    if(Array.isArray(json)){
+      dbAll=json;
+      localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+      filterSite();
+      document.getElementById('syncStatus').textContent='Data Terbaru ('+dbAll.length+')';
+    }
+  }catch(err){document.getElementById('syncStatus').textContent='Gagal Muat Sheets';}
+}
+
 cekLogin();
 </script>
 </body>

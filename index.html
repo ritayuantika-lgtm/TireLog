@@ -331,7 +331,7 @@ function renderAll(){
 function csvUmur(){
   const rows=[['No','Site','SN Ban','Merk','Ukuran Ban','Unit','Posisi','Tgl Pasang','KM Pasang','Tgl Lepas','KM Lepas','Total Hari','Total KM','Status Akhir','Ket Lepas','Remarks']];
   hitungUmur().forEach((u,i)=>rows.push([i+1,u.site,u.sn,u.merk,u.uk,u.unit,(u.pos||'-').split(' ')[0],u.tglP,u.kmP,u.tglL||'Terpasang',u.kmL,u.hari,u.totKm,u.ket,u.ketL,u.rem]));
-  const csv=rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const csv=rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='Rekap_Umur_Ban.csv';a.click();

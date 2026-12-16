@@ -319,36 +319,126 @@ totQty+=qty;allKms.push(...m.kms);allHaris.push(...m.haris);
 const r=tbM.insertRow();[i+1,''+m.merk+'',qty,low.toLocaleString('id-ID'),peak.toLocaleString('id-ID'),''+avgKm.toLocaleString('id-ID')+' KM',avgHari+' Hari'].forEach((v,ci)=>{const c=r.insertCell();if(ci>=2)c.className='num';c.innerHTML=v;});
 });
 if(totQty>0){const r=tfM.insertRow();['','TOTAL / RATA-RATA KESELURUHAN',totQty,Math.min(...allKms).toLocaleString('id-ID'),Math.max(...allKms).toLocaleString('id-ID'),Math.round(allKms.reduce((a,b)=>a+b,0)/totQty).toLocaleString('id-ID')+' KM',Math.round(allHaris.reduce((a,b)=>a+b,0)/totQty)+' Hari'].forEach((v,ci)=>{const c=r.insertCell();if(ci>=2)c.className='num';c.textContent=v;});}
-const byUnit={};dataSelesai.forEach(u=>{const unitName=u.unitL||u.unitP||'UNKNOWN';if(qUnit&&!unitName.toLowerCase().includes(qUnit))return;const key=u.site+'|'+unitName;if(!byUnit[key])byUnit[key]={site:u.site,unit:unitName,kms:[]};byUnit[key].kms.push(u.totKm);});
+const byUnit={};
+dataSelesai.forEach(u=>{
+  const unitName=u.unitL||u.unitP||'UNKNOWN';
+  if(qUnit&&!unitName.toLowerCase().includes(qUnit))return;
+  const key=u.site+'|'+unitName;
+  if(!byUnit[key])byUnit[key]={site:u.site,unit:unitName,kms:[]};
+  byUnit[key].kms.push(u.totKm);
+});
 const tbU=document.getElementById('tbUnitAnalisa');tbU.innerHTML='';
 Object.values(byUnit).sort((a,b)=>b.kms.length-a.kms.length).forEach((u,i)=>{
-const qty=u.kms.length,low=Math.min(...u.kms),peak=Math.max(...u.kms),sumKm=u.kms.reduce((a,b)=>a+b,0),avgKm=Math.round(sumKm/qty);
-const r=tbU.insertRow();[i+1,u.site,''+u.unit+'',qty,low.toLocaleString('id-ID'),peak.toLocaleString('id-ID'),''+avgKm.toLocaleString('id-ID')+' KM',sumKm.toLocaleString('id-ID')+' KM'].forEach((v,ci)=>{const c=r.insertCell();if(ci>=3)c.className='num';c.innerHTML=v;});
+  const qty=u.kms.length,low=Math.min(...u.kms),peak=Math.max(...u.kms),sumKm=u.kms.reduce((a,b)=>a+b,0),avgKm=Math.round(sumKm/qty);
+  const r=tbU.insertRow();
+  [i+1,u.site,'<b>'+u.unit+'</b>',qty,low.toLocaleString('id-ID'),peak.toLocaleString('id-ID'),'<b style="color:#2563eb">'+avgKm.toLocaleString('id-ID')+' KM</b>',sumKm.toLocaleString('id-ID')+' KM'].forEach((v,ci)=>{
+    const c=r.insertCell();if(ci>=3)c.className='num';c.innerHTML=v;
+  });
 });
 }
-function csvHarian(){const rows=[['No','Site','Tanggal','Aktivitas','Ukuran Ban','Unit','Posisi','Merk','SN Ban','KM/HM Unit','Status','Hasil','Ket Lepas']];db.forEach((d,i)=>rows.push([i+1,d.site,d.tanggal,d.aktivitas,d.mekanik,d.unit,d.posisi,d.merk,d.snBan,d.km,d.status,d.keterangan,d.ketLepas]));downloadCsv(rows,'Laporan_Harian_Ban.csv');}
-function csvUmur(){const rows=[['No','Site','SN Ban','Merk','Ukuran Ban','Unit','Posisi','Tgl Pasang','KM Pasang','Tgl Lepas','KM Lepas','Total Hari','Total KM','Status Akhir','Ket Lepas','Remarks']];hitungUmur().forEach((u,i)=>rows.push([i+1,u.site,u.sn,u.merk,u.uk,u.unit,(u.pos||'-').split(' ')[0],u.tglP,u.kmP,u.tglL||'Terpasang',u.kmL,u.hari,u.totKm,u.ket,u.ketL,u.rem]));downloadCsv(rows,'Rekap_Umur_Ban.csv');}
-function downloadCsv(rows,filename){const csv=rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=filename;a.click();showToast('File '+filename+' berhasil diunduh','#10b981');}
+
+function csvHarian(){
+  const rows=[['No','Site','Tanggal','Aktivitas','Ukuran Ban','Unit','Posisi','Merk','SN Ban','KM/HM Unit','Status','Hasil','Ket Lepas']];
+  db.forEach((d,i)=>rows.push([i+1,d.site,d.tanggal,d.aktivitas,d.mekanik,d.unit,d.posisi,d.merk,d.snBan,d.km,d.status,d.keterangan,d.ketLepas]));
+  downloadCsv(rows,'Laporan_Harian_Ban.csv');
+}
+
+function csvUmur(){
+  const rows=[['No','Site','SN Ban','Merk','Ukuran Ban','Unit','Posisi','Tgl Pasang','KM Pasang','Tgl Lepas','KM Lepas','Total Hari','Total KM','Status Akhir','Ket Lepas','Remarks']];
+  hitungUmur().forEach((u,i)=>rows.push([i+1,u.site,u.sn,u.merk,u.uk,u.unit,(u.pos||'-').split(' ')[0],u.tglP,u.kmP,u.tglL||'Terpasang',u.kmL,u.hari,u.totKm,u.ket,u.ketL,u.rem]));
+  downloadCsv(rows,'Rekap_Umur_Ban.csv');
+}
+
+function downloadCsv(rows,filename){
+  const csv=rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=filename;a.click();
+  showToast('File '+filename+' berhasil diunduh','#10b981');
+}
+
 function editData(idx){
-const d=dbAll[idx];if(!d)return;
-document.getElementById('editId').value=idx;document.getElementById('siteInput').value=d.site||'PBUN';document.getElementById('tgl').value=d.tanggal||'';document.getElementById('akt').value=d.aktivitas||'PASANG';document.getElementById('mek').value=d.mekanik||'';document.getElementById('unit').value=d.unit||'';document.getElementById('pos').value=(d.posisi||'F1').split(' ')[0];document.getElementById('merk').value=d.merk||'';document.getElementById('sn').value=d.snBan||'';document.getElementById('km').value=d.km||'';document.getElementById('sts').value=d.status||'BARU';document.getElementById('ket').value=d.keterangan||'RUNNING';document.getElementById('ketLepas').value=d.ketLepas||'';
-document.getElementById('formTitle').textContent='✏️ Mode Edit Data Laporan';const b=document.getElementById('btnSimpan');b.textContent='💾 Update Laporan';b.className='btn btn-amber';document.getElementById('btnBatalEdit').classList.remove('hide');window.scrollTo({top:0,behavior:'smooth'});
+  const d=dbAll[idx];if(!d)return;
+  document.getElementById('editId').value=idx;
+  document.getElementById('siteInput').value=d.site||'PBUN';
+  document.getElementById('tgl').value=d.tanggal||'';
+  document.getElementById('akt').value=d.aktivitas||'PASANG';
+  document.getElementById('mek').value=d.mekanik||'';
+  document.getElementById('unit').value=d.unit||'';
+  document.getElementById('pos').value=(d.posisi||'F1').split(' ')[0];
+  document.getElementById('merk').value=d.merk||'';
+  document.getElementById('sn').value=d.snBan||'';
+  document.getElementById('km').value=d.km||'';
+  document.getElementById('sts').value=d.status||'BARU';
+  document.getElementById('ket').value=d.keterangan||'RUNNING';
+  document.getElementById('ketLepas').value=d.ketLepas||'';
+  document.getElementById('formTitle').textContent='✏️ Mode Edit Data Laporan';
+  const b=document.getElementById('btnSimpan');b.textContent='💾 Update Laporan';b.className='btn btn-amber';
+  document.getElementById('btnBatalEdit').classList.remove('hide');
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-function resetFormEdit(){document.getElementById('editId').value='';document.getElementById('fWorkshop').reset();document.getElementById('tgl').valueAsDate=new Date();if(usr&&usr.s!=='ALL')document.getElementById('siteInput').value=usr.s;document.getElementById('formTitle').textContent='Input Pemakaian Ban (Pasang / Lepas)';const b=document.getElementById('btnSimpan');b.textContent='+ Simpan Laporan';b.className='btn btn-blue';document.getElementById('btnBatalEdit').classList.add('hide');}
+
+function resetFormEdit(){
+  document.getElementById('editId').value='';
+  document.getElementById('fWorkshop').reset();
+  document.getElementById('tgl').valueAsDate=new Date();
+  if(usr&&usr.s!=='ALL')document.getElementById('siteInput').value=usr.s;
+  document.getElementById('formTitle').textContent='Input Pemakaian Ban (Pasang / Lepas)';
+  const b=document.getElementById('btnSimpan');b.textContent='+ Simpan Laporan';b.className='btn btn-blue';
+  document.getElementById('btnBatalEdit').classList.add('hide');
+}
+
 document.getElementById('fWorkshop').addEventListener('submit',async function(e){
-e.preventDefault();const eid=document.getElementById('editId').value,posVal=document.getElementById('pos').value,old=(eid!=='')?dbAll[Number(eid)]:null;
-const rec={id:(old&&old.id)?old.id:('ID-'+Date.now()),site:document.getElementById('siteInput').value,tanggal:document.getElementById('tgl').value,aktivitas:document.getElementById('akt').value,mekanik:document.getElementById('mek').value.trim().toUpperCase(),unit:document.getElementById('unit').value.trim().toUpperCase(),frRr:posVal.startsWith('F')?'FR':(posVal.startsWith('R')?'RR':'SPARE'),posisi:posVal,merk:document.getElementById('merk').value.trim().toUpperCase(),snBan:document.getElementById('sn').value.trim().toUpperCase(),km:Number(document.getElementById('km').value)||0,status:document.getElementById('sts').value,keterangan:document.getElementById('ket').value,ketLepas:document.getElementById('ketLepas').value.trim().toUpperCase()};
-if(eid!==''){dbAll.splice(Number(eid),1);if(old&&old.id&&API_URL.startsWith('http'))fetch(API_URL,{method:'POST',body:JSON.stringify({action:'hapus',id:old.id})}).catch(()=>{});}
-dbAll.push(rec);localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));showToast(eid!==''?'Data berhasil diperbarui!':'Laporan berhasil disimpan!','#10b981');
-if(API_URL.startsWith('http')){document.getElementById('syncStatus').textContent='Menyimpan...';fetch(API_URL,{method:'POST',body:JSON.stringify({action:'simpan',data:rec})}).then(()=>{document.getElementById('syncStatus').textContent='Tersinkron';document.getElementById('syncDot').style.background='#4ade80';}).catch(()=>{document.getElementById('syncStatus').textContent='Tersimpan Lokal';document.getElementById('syncDot').style.background='#facc15';});}
-resetFormEdit();filterSite();
+  e.preventDefault();
+  const eid=document.getElementById('editId').value,posVal=document.getElementById('pos').value,old=(eid!=='')?dbAll[Number(eid)]:null;
+  const rec={id:(old&&old.id)?old.id:('ID-'+Date.now()),site:document.getElementById('siteInput').value,tanggal:document.getElementById('tgl').value,aktivitas:document.getElementById('akt').value,mekanik:document.getElementById('mek').value.trim().toUpperCase(),unit:document.getElementById('unit').value.trim().toUpperCase(),frRr:posVal.startsWith('F')?'FR':(posVal.startsWith('R')?'RR':'SPARE'),posisi:posVal,merk:document.getElementById('merk').value.trim().toUpperCase(),snBan:document.getElementById('sn').value.trim().toUpperCase(),km:Number(document.getElementById('km').value)||0,status:document.getElementById('sts').value,keterangan:document.getElementById('ket').value,ketLepas:document.getElementById('ketLepas').value.trim().toUpperCase()};
+  if(eid!==''){
+    dbAll.splice(Number(eid),1);
+    if(old&&old.id&&API_URL.startsWith('http'))fetch(API_URL,{method:'POST',body:JSON.stringify({action:'hapus',id:old.id})}).catch(()=>{});
+  }
+  dbAll.push(rec);
+  localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+  showToast(eid!==''?'Data berhasil diperbarui!':'Laporan berhasil disimpan!','#10b981');
+  if(API_URL.startsWith('http')){
+    document.getElementById('syncStatus').textContent='Menyimpan...';
+    fetch(API_URL,{method:'POST',body:JSON.stringify({action:'simpan',data:rec})}).then(()=>{document.getElementById('syncStatus').textContent='Tersinkron';document.getElementById('syncDot').style.background='#4ade80';}).catch(()=>{document.getElementById('syncStatus').textContent='Tersimpan Lokal';document.getElementById('syncDot').style.background='#facc15';});
+  }
+  resetFormEdit();
+  filterSite();
 });
-function hapusData(idx){const d=dbAll[idx];if(!d||!confirm('Yakin ingin menghapus data laporan SN '+d.snBan+'?'))return;dbAll.splice(idx,1);localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));if(d.id&&API_URL.startsWith('http'))fetch(API_URL,{method:'POST',body:JSON.stringify({action:'hapus',id:d.id})}).catch(()=>{});showToast('Data laporan dihapus','#ef4444');filterSite();}
-async function muatSheets(){
-if(!API_URL.startsWith('http')){showToast('URL Google Apps Script belum diisi!','#f59e0b');return;}
-document.getElementById('syncStatus').textContent='Memuat data...';
-try{const res=await fetch(API_URL);const json=await res.json();if(Array.isArray(json)){dbAll=json;localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));filterSite();document.getElementById('syncStatus').textContent='Tersinkron ('+dbAll.length+')';document.getElementById('syncDot').style.background='#4ade80';showToast('Data berhasil disinkronkan dari Google Sheets','#10b981');}}catch(err){document.getElementById('syncStatus').textContent='Gagal Muat Sheets';document.getElementById('syncDot').style.background='#ef4444';showToast('Gagal terhubung ke Google Sheets','#ef4444');}
+
+function hapusData(idx){
+  const d=dbAll[idx];
+  if(!d||!confirm('Yakin ingin menghapus data laporan SN '+d.snBan+'?'))return;
+  dbAll.splice(idx,1);
+  localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+  if(d.id&&API_URL.startsWith('http'))fetch(API_URL,{method:'POST',body:JSON.stringify({action:'hapus',id:d.id})}).catch(()=>{});
+  showToast('Data laporan dihapus','#ef4444');
+  filterSite();
 }
-cekLogin();</script>
+
+async function muatSheets(){
+  if(!API_URL.startsWith('http')){showToast('URL Google Apps Script belum diisi!','#f59e0b');return;}
+  document.getElementById('syncStatus').textContent='Memuat data...';
+  try{
+    const res=await fetch(API_URL);
+    const json=await res.json();
+    if(Array.isArray(json)){
+      dbAll=json;
+      localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
+      filterSite();
+      document.getElementById('syncStatus').textContent='Tersinkron ('+dbAll.length+')';
+      document.getElementById('syncDot').style.background='#4ade80';
+      showToast('Data berhasil disinkronkan dari Google Sheets','#10b981');
+    }
+  }catch(err){
+    document.getElementById('syncStatus').textContent='Gagal Muat Sheets';
+    document.getElementById('syncDot').style.background='#ef4444';
+    showToast('Gagal terhubung ke Google Sheets','#ef4444');
+  }
+}
+
+cekLogin();
+</script>
 </body>
 </html>

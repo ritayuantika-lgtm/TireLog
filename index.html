@@ -257,7 +257,10 @@ function prosesLogin(e){e.preventDefault();const u=document.getElementById('inUs
 function logout(){sessionStorage.removeItem('wsUser');usr=null;cekLogin();}
 function bukaTab(id,el){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hide'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.remove('hide');el.classList.add('active');}
 function filterSite(){db=(usr&&usr.s!=='ALL')?dbAll.filter(x=>x.site===usr.s):[...dbAll];isiDatalist();renderAll();}
-function isiDatalist(){const set=(id,arr)=>{const el=document.getElementById(id);if(el)el.innerHTML=[...new Set(arr.filter(Boolean))].sort().map(v=><option value="${v}">).join('');};set('dlMek',db.map(x=>x.mekanik));set('dlUnit',db.map(x=>x.unit));set('dlMerk',db.map(x=>x.merk));set('dlSn',db.map(x=>x.snBan));set('dlKetLepas',ALASAN);}
+function isiDatalist(){
+  const set=(id,arr)=>{const el=document.getElementById(id);if(el)el.innerHTML=[...new Set(arr.filter(Boolean))].sort().map(v=>'<option value="'+v+'">').join('');};
+  set('dlMek',db.map(x=>x.mekanik));set('dlUnit',db.map(x=>x.unit));set('dlMerk',db.map(x=>x.merk));set('dlSn',db.map(x=>x.snBan));set('dlKetLepas',ALASAN);
+}
 function autoSn(){const sn=document.getElementById('sn').value.trim().toUpperCase();const last=[...db].reverse().find(x=>x.snBan===sn);if(last){document.getElementById('merk').value=last.merk||'';document.getElementById('mek').value=last.mekanik||'';if(document.getElementById('akt').value==='LEPAS'){document.getElementById('unit').value=last.unit||'';document.getElementById('pos').value=(last.posisi||'F1').split(' ')[0];}showToast('Data SN '+sn+' ditemukan otomatis','#3b82f6');}}
 function hitungUmur(){
 const m={};

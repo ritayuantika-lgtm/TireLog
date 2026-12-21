@@ -362,12 +362,13 @@ function csvUmur(){
   downloadCsv(rows,'Rekap_Umur_Ban.csv');
 }
 
-function downloadCsv(rows,filename){
-  const csv=rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+function downloadCSV(filename,rows){
+  const csv='sep=;\n'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download=filename;a.click();
-  showToast('File '+filename+' berhasil diunduh','#10b981');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  a.click();
 }
 
 function editData(idx){

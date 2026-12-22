@@ -228,7 +228,10 @@ tfoot td{background:#f1f5f9;font-weight:800;color:var(--txt);border-top:2px soli
 
   <div id="analisaTab" class="tab-panel hide">
     <div class="card">
-      <div class="card-head"><h2>Filter Periode &amp; Kriteria Analisa</h2></div>
+      <div class="card-head">
+  <h2>Filter Periode &amp; Kriteria Analisa</h2>
+  <button type="button" class="btn btn-green" onclick="csvAnalisa()">📥 Export Excel Analisa</button>
+</div>
       <div class="filters">
         <div><label>Dari Tanggal Lepas</label><input type="date" id="aTgl1" onchange="renderAll()"></div>
         <div><label>Sampai Tanggal Lepas</label><input type="date" id="aTgl2" onchange="renderAll()"></div>

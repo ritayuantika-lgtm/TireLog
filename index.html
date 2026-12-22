@@ -327,7 +327,7 @@ filt.slice().reverse().forEach((d,i)=>{
   const idx=dbAll.indexOf(d),r=tbH.insertRow();
   const tag=`<span class="tag ${d.aktivitas==='PASANG'?'t-pas':'t-lep'}">${d.aktivitas}</span>`;
   const btn=`<button type="button" class="btn-sm btn-edit" onclick="editData(${idx})">Edit</button> <button type="button" class="btn-sm btn-del" onclick="hapusData(${idx})">Hapus</button>`;
-  [i+1, d.site, d.tanggal, tag, d.mekanik, '<b>'+d.unit+'</b>', (d.posisi||'-').split(' ')[0], d.merk, '<b>'+d.snBan+'</b>', Number(d.km).toLocaleString('id-ID'), (d.tread ? d.tread + ' mm' : '-'), d.status, d.keterangan, d.ketLepas||'-', btn].forEach((v,ci) => {
+  [i+1, d.site, fmtTgl(d.tanggal), tag, d.mekanik, '<b>'+d.unit+'</b>', (d.posisi||'-').split(' ')[0], d.merk, '<b>'+d.snBan+'</b>', Number(d.km).toLocaleString('id-ID'), (d.tread ? d.tread + ' mm' : '-'), d.status, d.keterangan, d.ketLepas||'-', btn].forEach((v,ci) => {
   const c = r.insertCell();
   if(ci === 9 || ci === 10) c.className = 'num';
   if([3,5,8,14].includes(ci)) c.innerHTML = v; else c.textContent = v;
@@ -341,7 +341,7 @@ um.forEach((u,i)=>{
   const r=tbU.insertRow();
   const remCls=u.pindah?'t-warn':(u.selesai?'t-pas':'t-run');
   const remTag=`<span class="tag ${remCls}">${u.rem}</span>`;
-  [i+1, u.site, '<b>'+u.sn+'</b>', u.merk, u.uk, '<b>'+u.unit+'</b>', (u.pos||'-').split(' ')[0], u.tglP||'-', u.kmP?u.kmP.toLocaleString('id-ID'):'-', (u.treadP ? u.treadP + ' mm' : '-'), u.tglL||'Terpasang', u.kmL?u.kmL.toLocaleString('id-ID'):'-', (u.tglL ? u.treadL + ' mm' : '-'), u.hari+' Hari', u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan', (u.selesai ? u.totTread + ' mm' : '-'), (u.kmPerTread ? u.kmPerTread.toLocaleString('id-ID') + ' KM/mm' : '-'), u.ket, u.ketL, remTag].forEach((v,ci) => {
+  [i+1, u.site, '<b>'+u.sn+'</b>', u.merk, u.uk, '<b>'+u.unit+'</b>', (u.pos||'-').split(' ')[0], fmtTgl(u.tglP), u.kmP?u.kmP.toLocaleString('id-ID'):'-', (u.treadP ? u.treadP + ' mm' : '-'), (u.tglL ? fmtTgl(u.tglL) : 'Terpasang'), u.kmL?u.kmL.toLocaleString('id-ID'):'-', (u.tglL ? u.treadL + ' mm' : '-'), u.hari+' Hari', u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan', (u.selesai ? u.totTread + ' mm' : '-'), (u.kmPerTread ? u.kmPerTread.toLocaleString('id-ID') + ' KM/mm' : '-'), u.ket, u.ketL, remTag].forEach((v,ci) => {
   const c = r.insertCell();
   if([8,9,11,12,13,14,15,16].includes(ci)) c.className = 'num';
   if([2,5,19].includes(ci)) c.innerHTML = v; else c.textContent = v;

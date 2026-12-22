@@ -169,7 +169,7 @@ tfoot td{background:#f1f5f9;font-weight:800;color:var(--txt);border-top:2px soli
   <button type="button" class="btn btn-green" onclick="csvHarian()">📥 Export Excel Harian</button>
   <button type="button" class="btn btn-amber" onclick="document.getElementById('fileImport').click()">📤 Import Data Lama (CSV)</button>
   <button type="button" class="btn btn-ghost" onclick="downloadTemplateImport()">📄 Template Import</button>
-  <input type="file" id="fileImport" accept=".csv" class="hide" onchange="prosesImportCSV(event)">
+  <input type="file" id="fileImport" accept=".xlsx,.xls,.csv" class="hide" onchange="prosesImportExcel(event)">
 </div>
 
       </form>
@@ -689,71 +689,98 @@ function downloadTemplateImport(){
   }, 100);
 }
 
-function prosesImportCSV(e){
+function prosesImportExcel(e){
   var file = e.target.files[0];
   if(!file) return;
   var reader = new FileReader();
+
   reader.onload = function(ev){
-    var text = ev.target.result.replace(/^\uFEFF/, '');
-    var lines = text.split(/\r?\n/).filter(function(l){ return l.trim() !== '' && l.indexOf('sep=') !== 0; });
-    if(lines.length < 2){
-      showToast('File kosong atau format tidak sesuai!', '#ef4444');
-      return;
-    }
-    var sep = lines[0].indexOf(';') !== -1 ? ';' : ',';
-    var masuk = 0;
-    var batchData = [];
+    try {
+      var data = new Uint8Array(ev.target.result);
+      var workbook = XLSX.read(data, {type: 'array', cellDates: true});
+      var firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      var rows = XLSX.utils.sheet_to_json(firstSheet, {header: 1, defval: ''});
 
-    for(var i = 1; i < lines.length; i++){
-      var cols = lines[i].split(sep).map(function(c){ return c.replace(/^"|"$/g, '').trim(); });
-      if(cols.length < 8 || !cols[7]) continue;
-
-      var siteVal = (usr && usr.s !== 'ALL') ? usr.s : (cols[0] || 'PBUN').toUpperCase();
-      var tglRaw = cols[1] || '';
-      if(tglRaw.indexOf('/') !== -1){
-        var p = tglRaw.split('/');
-        if(p[2] && p[2].length === 4) tglRaw = p[2] + '-' + p[1].padStart(2, '0') + '-' + p[0].padStart(2, '0');
+      // Lewati baris 'sep=;' jika ada
+      if(rows.length > 0 && String(rows[0][0]).indexOf('sep=') === 0){
+        rows.shift();
       }
-      var posVal = (cols[5] || 'F1').toUpperCase();
 
-      var rec = {
-        id: 'IMP-' + Date.now() + '-' + i,
-        site: siteVal,
-        tanggal: tglRaw,
-        aktivitas: (cols[2] || 'PASANG').toUpperCase(),
-        mekanik: (cols[3] || '-').toUpperCase(),
-        unit: (cols[4] || '-').toUpperCase(),
-        posisi: posVal,
-        frRr: posVal.startsWith('F') ? 'FR' : (posVal.startsWith('R') ? 'RR' : 'SPARE'),
-        merk: (cols[6] || '-').toUpperCase(),
-        snBan: (cols[7] || '-').toUpperCase(),
-        km: Number(String(cols[8] || '0').replace(/[^0-9]/g, '')) || 0,
-        status: (cols[9] || 'BARU').toUpperCase(),
-        keterangan: (cols[10] || 'RUNNING').toUpperCase(),
-        ketLepas: (cols[11] || '').toUpperCase(),
-tread: Number(String(cols[12] || '0').replace(',', '.')) || 0
-      };
-      dbAll.push(rec);
-      batchData.push(rec);
-      masuk++;
-    }
+      if(rows.length < 2){
+        showToast('File Excel kosong atau format tidak sesuai!', '#ef4444');
+        return;
+      }
 
-    localStorage.setItem('dataWorkshopOffline', JSON.stringify(dbAll));
-    filterSite();
-    e.target.value = '';
-    showToast(masuk + ' data lama berhasil diimpor!', '#10b981');
+      var masuk = 0;
+      var batchData = [];
 
-    if(API_URL.startsWith('http') && batchData.length > 0){
-      document.getElementById('syncStatus').textContent = 'Mengirim ' + batchData.length + ' data...';
-      batchData.forEach(function(item){
-        fetch(API_URL, {method: 'POST', body: JSON.stringify({action: 'simpan', data: item})}).catch(function(){});
-      });
-      setTimeout(function(){
-        document.getElementById('syncStatus').textContent = 'Tersinkron (' + dbAll.length + ')';
-      }, 2000);
+      for(var i = 1; i < rows.length; i++){
+        var cols = rows[i];
+        if(!cols || cols.length < 8 || !String(cols[7]).trim()) continue;
+
+        var siteVal = (usr && usr.s !== 'ALL') ? usr.s : String(cols[0] || 'PBUN').trim().toUpperCase();
+
+        // Format tanggal otomatis (baik objek Date dari Excel maupun teks)
+        var tglCell = cols[1];
+        var tglRaw = '';
+        if(tglCell instanceof Date && !isNaN(tglCell)){
+          var yyyy = tglCell.getFullYear();
+          var mm = String(tglCell.getMonth() + 1).padStart(2, '0');
+          var dd = String(tglCell.getDate()).padStart(2, '0');
+          tglRaw = yyyy + '-' + mm + '-' + dd;
+        } else {
+          tglRaw = String(tglCell || '').trim();
+          if(tglRaw.indexOf('/') !== -1){
+            var p = tglRaw.split('/');
+            if(p[2] && p[2].length === 4) tglRaw = p[2] + '-' + p[1].padStart(2, '0') + '-' + p[0].padStart(2, '0');
+          }
+        }
+
+        var posVal = String(cols[5] || 'F1').trim().toUpperCase();
+
+        var rec = {
+          id: 'IMP-' + Date.now() + '-' + i,
+          site: siteVal,
+          tanggal: tglRaw,
+          aktivitas: String(cols[2] || 'PASANG').trim().toUpperCase(),
+          mekanik: String(cols[3] || '-').trim().toUpperCase(),
+          unit: String(cols[4] || '-').trim().toUpperCase(),
+          posisi: posVal,
+          frRr: posVal.startsWith('F') ? 'FR' : (posVal.startsWith('R') ? 'RR' : 'SPARE'),
+          merk: String(cols[6] || '-').trim().toUpperCase(),
+          snBan: String(cols[7] || '-').trim().toUpperCase(),
+          km: Number(String(cols[8] || '0').replace(/[^0-9]/g, '')) || 0,
+          status: String(cols[9] || 'BARU').trim().toUpperCase(),
+          keterangan: String(cols[10] || 'RUNNING').trim().toUpperCase(),
+          ketLepas: String(cols[11] || '').trim().toUpperCase(),
+          tread: Number(String(cols[12] || '0').replace(',', '.')) || 0
+        };
+
+        dbAll.push(rec);
+        batchData.push(rec);
+        masuk++;
+      }
+
+      localStorage.setItem('dataWorkshopOffline', JSON.stringify(dbAll));
+      filterSite();
+      e.target.value = '';
+      showToast(masuk + ' data Excel berhasil diimpor!', '#10b981');
+
+      if(API_URL.startsWith('http') && batchData.length > 0){
+        document.getElementById('syncStatus').textContent = 'Mengirim ' + batchData.length + ' data...';
+        batchData.forEach(function(item){
+          fetch(API_URL, {method: 'POST', body: JSON.stringify({action: 'simpan', data: item})}).catch(function(){});
+        });
+        setTimeout(function(){
+          document.getElementById('syncStatus').textContent = 'Tersinkron (' + dbAll.length + ')';
+        }, 2000);
+      }
+    } catch(err) {
+      showToast('Gagal membaca file Excel: ' + err.message, '#ef4444');
     }
   };
-  reader.readAsText(file);
+
+  reader.readAsArrayBuffer(file);
 }
 
 cekLogin();

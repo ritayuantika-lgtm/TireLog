@@ -751,9 +751,9 @@ function prosesImportExcel(e){
           snBan: String(cols[7] || '-').trim().toUpperCase(),
           km: Number(String(cols[8] || '0').replace(/[^0-9]/g, '')) || 0,
           status: String(cols[9] || 'BARU').trim().toUpperCase(),
-          keterangan: String(cols[10] || 'RUNNING').trim().toUpperCase(),
-          ketLepas: String(cols[11] || '').trim().toUpperCase(),
-          tread: Number(String(cols[12] || '0').replace(',', '.').replace(/[^0-9.]/g, '')) || 0
+         keterangan: (cols[10] || 'RUNNING').toUpperCase(),
+ketLepas: (cols[11] || '').toUpperCase(),
+tread: Number(String(cols[12] || '0').replace(',', '.').replace(/[^0-9.]/g, '')) || 0
         };
 
         dbAll.push(rec);

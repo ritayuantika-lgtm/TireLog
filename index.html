@@ -278,23 +278,29 @@ function isiDatalist(){
 }
 function autoSn(){const sn=document.getElementById('sn').value.trim().toUpperCase();const last=[...db].reverse().find(x=>x.snBan===sn);if(last){document.getElementById('merk').value=last.merk||'';document.getElementById('mek').value=last.mekanik||'';if(document.getElementById('akt').value==='LEPAS'){document.getElementById('unit').value=last.unit||'';document.getElementById('pos').value=(last.posisi||'F1').split(' ')[0];}showToast('Data SN '+sn+' ditemukan otomatis','#3b82f6');}}
 function hitungUmur(){
-const m={};
-[...db].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach(d=>{
-if(!d.snBan||d.snBan==='-')return;
-if(!m[d.snBan])m[d.snBan]={site:d.site||'PBUN',sn:d.snBan,merk:d.merk,uk:d.mekanik||'-',unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglP:'',kmP:0,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'};
-if(d.aktivitas==='PASANG'){Object.assign(m[d.snBan],{site:d.site||'PBUN',uk:d.mekanik||'-',tglP:d.tanggal,kmP:d.km,unitP:d.unit,unitL:'',frRr:d.frRr||'-',pos:d.posisi,tglL:'',kmL:0,ket:'RUNNING',ketL:'-'});}
-else if(d.aktivitas==='LEPAS'){Object.assign(m[d.snBan],{tglL:d.tanggal,kmL:d.km,unitL:d.unit,ket:d.keterangan,ketL:d.ketLepas||'-'});}
-});
-const hi=new Date().toISOString().slice(0,10);
-return Object.values(m).map(r=>{
-const pindah=Boolean(r.tglL && r.unitP && r.unitL && r.unitP!==r.unitL);
-const unitTxt=pindah?(r.unitP+' ➔ '+r.unitL):(r.unitP||r.unitL||'-');
-const rem=pindah?'⚠️ PINDAH UNIT':(r.tglL?'✅ SELESAI':'🔵 RUNNING');
-const hari=r.tglP?Math.max(0,Math.round((new Date(r.tglL||hi)-new Date(r.tglP))/86400000)):0;
-const totKm=(r.tglL&&r.kmL>=r.kmP)?(r.kmL-r.kmP):0;
-return {...r,unit:unitTxt,pindah,rem,hari,totKm,selesai:Boolean(r.tglL)};
-});
+  const m = {};
+  [...db].sort((a,b) => a.tanggal.localeCompare(b.tanggal)).forEach(d => {
+    if(!d.snBan || d.snBan === '-') return;
+    if(!m[d.snBan]) m[d.snBan] = {site:d.site||'PBUN', sn:d.snBan, merk:d.merk, uk:d.mekanik||'-', unitP:d.unit, unitL:'', frRr:d.frRr||'-', pos:d.posisi, tglP:'', kmP:0, treadP:0, tglL:'', kmL:0, treadL:0, ket:'RUNNING', ketL:'-'};
+    if(d.aktivitas === 'PASANG'){
+      Object.assign(m[d.snBan], {site:d.site||'PBUN', uk:d.mekanik||'-', tglP:d.tanggal, kmP:d.km, treadP:Number(d.tread)||0, unitP:d.unit, unitL:'', frRr:d.frRr||'-', pos:d.posisi, tglL:'', kmL:0, treadL:0, ket:'RUNNING', ketL:'-'});
+    } else if(d.aktivitas === 'LEPAS'){
+      Object.assign(m[d.snBan], {tglL:d.tanggal, kmL:d.km, treadL:Number(d.tread)||0, unitL:d.unit, ket:d.keterangan, ketL:d.ketLepas||'-'});
+    }
+  });
+  const hi = new Date().toISOString().slice(0,10);
+  return Object.values(m).map(r => {
+    const pindah = Boolean(r.tglL && r.unitP && r.unitL && r.unitP !== r.unitL);
+    const unitTxt = pindah ? (r.unitP + ' ➔ ' + r.unitL) : (r.unitP || r.unitL || '-');
+    const rem = pindah ? '⚠️ PINDAH UNIT' : (r.tglL ? '✅ SELESAI' : '🔵 RUNNING');
+    const hari = r.tglP ? Math.max(0, Math.round((new Date(r.tglL||hi) - new Date(r.tglP)) / 86400000)) : 0;
+    const totKm = (r.tglL && r.kmL >= r.kmP) ? (r.kmL - r.kmP) : 0;
+    const totTread = (r.tglL && r.treadP >= r.treadL) ? Number((r.treadP - r.treadL).toFixed(1)) : 0;
+    const kmPerTread = (totTread > 0 && totKm > 0) ? Math.round(totKm / totTread) : 0;
+    return {...r, unit:unitTxt, pindah, rem, hari, totKm, totTread, kmPerTread, selesai:Boolean(r.tglL)};
+  });
 }
+
 function renderAll(){
 const qS=document.getElementById('qSite').value,qC=document.getElementById('qCari').value.toLowerCase(),qA=document.getElementById('qAkt').value,qP=document.getElementById('qPos').value;
 const filt=db.filter(d=>{
@@ -312,11 +318,11 @@ filt.slice().reverse().forEach((d,i)=>{
   const idx=dbAll.indexOf(d),r=tbH.insertRow();
   const tag=`<span class="tag ${d.aktivitas==='PASANG'?'t-pas':'t-lep'}">${d.aktivitas}</span>`;
   const btn=`<button type="button" class="btn-sm btn-edit" onclick="editData(${idx})">Edit</button> <button type="button" class="btn-sm btn-del" onclick="hapusData(${idx})">Hapus</button>`;
-  [i+1,d.site,d.tanggal,tag,d.mekanik,'<b>'+d.unit+'</b>',(d.posisi||'-').split(' ')[0],d.merk,'<b>'+d.snBan+'</b>',Number(d.km).toLocaleString('id-ID'),d.status,d.keterangan,d.ketLepas||'-',btn].forEach((v,ci)=>{
-    const c=r.insertCell();
-    if(ci===9)c.className='num';
-    if([3,5,8,13].includes(ci))c.innerHTML=v;else c.textContent=v;
-  });
+  [i+1, d.site, d.tanggal, tag, d.mekanik, '<b>'+d.unit+'</b>', (d.posisi||'-').split(' ')[0], d.merk, '<b>'+d.snBan+'</b>', Number(d.km).toLocaleString('id-ID'), (d.tread ? d.tread + ' mm' : '-'), d.status, d.keterangan, d.ketLepas||'-', btn].forEach((v,ci) => {
+  const c = r.insertCell();
+  if(ci === 9 || ci === 10) c.className = 'num';
+  if([3,5,8,14].includes(ci)) c.innerHTML = v; else c.textContent = v;
+});
 });
 
 const allUmur=hitungUmur(),qSn=document.getElementById('qSn').value.toLowerCase(),qSts=document.getElementById('qStsBan').value;
@@ -326,11 +332,11 @@ um.forEach((u,i)=>{
   const r=tbU.insertRow();
   const remCls=u.pindah?'t-warn':(u.selesai?'t-pas':'t-run');
   const remTag=`<span class="tag ${remCls}">${u.rem}</span>`;
-  [i+1,u.site,'<b>'+u.sn+'</b>',u.merk,u.uk,'<b>'+u.unit+'</b>',(u.pos||'-').split(' ')[0],u.tglP||'-',u.kmP?u.kmP.toLocaleString('id-ID'):'-',u.tglL||'Terpasang',u.kmL?u.kmL.toLocaleString('id-ID'):'-',u.hari+' Hari',u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan',u.ket,u.ketL,remTag].forEach((v,ci)=>{
-    const c=r.insertCell();
-    if([8,10,11,12].includes(ci))c.className='num';
-    if([2,5,15].includes(ci))c.innerHTML=v;else c.textContent=v;
-  });
+  [i+1, u.site, '<b>'+u.sn+'</b>', u.merk, u.uk, '<b>'+u.unit+'</b>', (u.pos||'-').split(' ')[0], u.tglP||'-', u.kmP?u.kmP.toLocaleString('id-ID'):'-', (u.treadP ? u.treadP + ' mm' : '-'), u.tglL||'Terpasang', u.kmL?u.kmL.toLocaleString('id-ID'):'-', (u.tglL ? u.treadL + ' mm' : '-'), u.hari+' Hari', u.selesai?u.totKm.toLocaleString('id-ID')+' KM':'Berjalan', (u.selesai ? u.totTread + ' mm' : '-'), (u.kmPerTread ? u.kmPerTread.toLocaleString('id-ID') + ' KM/mm' : '-'), u.ket, u.ketL, remTag].forEach((v,ci) => {
+  const c = r.insertCell();
+  if([8,9,11,12,13,14,15,16].includes(ci)) c.className = 'num';
+  if([2,5,19].includes(ci)) c.innerHTML = v; else c.textContent = v;
+});
 });
 renderAnalisa(allUmur);
 }
@@ -592,6 +598,7 @@ function editData(idx){
   document.getElementById('merk').value=d.merk||'';
   document.getElementById('sn').value=d.snBan||'';
   document.getElementById('km').value=d.km||'';
+  document.getElementById('tread').value=d.tread||'';
   document.getElementById('sts').value=d.status||'BARU';
   document.getElementById('ket').value=d.keterangan||'RUNNING';
   document.getElementById('ketLepas').value=d.ketLepas||'';

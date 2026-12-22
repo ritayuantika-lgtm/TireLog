@@ -726,8 +726,17 @@ function prosesImportExcel(e){
         showToast('File Excel kosong atau format tidak sesuai!', '#ef4444');
         return;
       }
-
-      var headers = rows[0].map(function(h){ return String(h || '').trim().toUpperCase(); });
+      // Cari otomatis baris mana yang menjadi header (mengandung kata SN / UNIT / MERK)
+      var startRow = 0;
+      for(var rIdx = 0; rIdx < Math.min(rows.length, 10); rIdx++){
+        var rowStr = rows[rIdx].join(' ').toUpperCase();
+        if(rowStr.indexOf('SN') !== -1 || rowStr.indexOf('UNIT') !== -1 || rowStr.indexOf('MERK') !== -1){
+          startRow = rIdx;
+          break;
+        }
+      }
+      var headers = rows[startRow].map(function(h){ return String(h || '').trim().toUpperCase(); });
+      
       function cariKol(namaArr, defIdx){
         for(var j = 0; j < namaArr.length; j++){
           var idx = headers.indexOf(namaArr[j]);
@@ -754,7 +763,7 @@ function prosesImportExcel(e){
       var batchData = [];
       var blnMap = {JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',MEI:'05',JUN:'06',JUL:'07',AUG:'08',AGU:'08',SEP:'09',OCT:'10',OKT:'10',NOV:'11',DEC:'12',DES:'12'};
 
-      for(var i = 1; i < rows.length; i++){
+      for(var i = startRow + 1; i < rows.length; i++){
         var cols = rows[i];
         if(!cols || !String(cols[iSn] || '').trim()) continue;
 

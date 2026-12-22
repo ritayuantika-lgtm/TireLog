@@ -669,9 +669,9 @@ async function muatSheets(){
 }
 function downloadTemplateImport(){
   var baris1 = 'sep=;';
-  var baris2 = 'SITE;TANGGAL;AKTIVITAS;UKURAN_BAN;UNIT;POSISI;MERK;SN_BAN;KM;STATUS;HASIL;KET_LEPAS';
-  var baris3 = 'PBUN;2025-01-15;PASANG;11.00-20;DT-01;F1;BRIDGESTONE;SN12345;45000;BARU;RUNNING;';
-  var baris4 = 'PBUN;2025-06-20;LEPAS;11.00-20;DT-01;F1;BRIDGESTONE;SN12345;72500;BARU;SCRAP;TAPAK 0 MM';
+  var baris2 = 'SITE;TANGGAL;AKTIVITAS;UKURAN_BAN;UNIT;POSISI;MERK;SN_BAN;KM;STATUS;HASIL;KET_LEPAS;TREAD';
+var baris3 = 'PBUN;2025-01-15;PASANG;11.00-20;DT-01;F1;BRIDGESTONE;SN12345;45000;BARU;RUNNING;;18.5';
+var baris4 = 'PBUN;2025-06-20;LEPAS;11.00-20;DT-01;F1;BRIDGESTONE;SN12345;72500;BARU;SCRAP;TAPAK 0 MM;2.0';
   var contoh = baris1 + '\n' + baris2 + '\n' + baris3 + '\n' + baris4;
 
   var blob = new Blob(['\uFEFF' + contoh], {type: 'text/csv;charset=utf-8;'});

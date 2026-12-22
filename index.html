@@ -301,7 +301,15 @@ function hitungUmur(){
     return {...r, unit:unitTxt, pindah, rem, hari, totKm, totTread, kmPerTread, selesai:Boolean(r.tglL)};
   });
 }
-
+function fmtTgl(t){
+  if(!t) return '-';
+  var s = String(t).trim().slice(0, 10);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)){
+    var p = s.split('-');
+    return p[2] + '-' + p[1] + '-' + p[0];
+  }
+  return s;
+}
 function renderAll(){
 const qS=document.getElementById('qSite').value,qC=document.getElementById('qCari').value.toLowerCase(),qA=document.getElementById('qAkt').value,qP=document.getElementById('qPos').value;
 const filt=db.filter(d=>{

@@ -20,7 +20,14 @@ body{margin:0;background:var(--bg);color:var(--txt);-webkit-font-smoothing:antia
 .login-logo{height:58px;border-radius:14px;box-shadow:0 8px 16px rgba(37,99,235,.2)}
 .topbar{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:#fff;padding:16px 24px 0;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.15)}
 .topbar-in{max-width:1360px;margin:0 auto}
-.brand-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.brand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
 .brand{font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:12px;letter-spacing:-.02em}
 .brand span.badge{font-size:.7rem;background:rgba(37,99,235,.25);color:#93c5fd;border:1px solid rgba(96,165,250,.3);padding:3px 8px;border-radius:20px;font-weight:600;letter-spacing:.03em}
 .site-pill{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:6px 12px;border-radius:10px;font-size:.82rem;flex-wrap:wrap}
@@ -351,175 +358,193 @@ Object.values(byUnit).sort((a,b)=>b.kms.length-a.kms.length).forEach((u,i)=>{
 }
 
 function exportExcelStyled(filename, htmlBody){
-  const template=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org">
-  <head><meta charset="utf-8">
-  <style>
-    body,table{font-family:Calibri,Arial,sans-serif;font-size:10pt}
-    th,td{border:1px solid #000000;padding:5px 8px;vertical-align:middle}
-    .no-bdr{border:none!important}
-    .title{font-size:14pt;font-weight:bold;text-align:center;border:none!important}
-    .sub{font-size:10pt;font-weight:bold;text-align:center;border:none!important}
-    .bg-teal{background:#a7f3d0;font-weight:bold;text-align:center}
-    .bg-blue{background:#bae6fd;font-weight:bold;text-align:center}
-    .bg-head{background:#e2e8f0;font-weight:bold;text-align:center}
-    .bg-sum{background:#fef3c7;font-weight:bold}
-    .num{mso-number-format:"\#\,\#\#0";text-align:right}
-    .ctr{text-align:center}
-  </style></head><body>${htmlBody}</body></html>`;
-  const blob=new Blob(['\uFEFF'+template],{type:'application/vnd.ms-excel;charset=utf-8;'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=filename;
+  var template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org">' +
+    '<head><meta charset="utf-8"><style>' +
+    'body,table{font-family:Calibri,Arial,sans-serif;font-size:10pt}' +
+    'th,td{border:1px solid #000000;padding:5px 8px;vertical-align:middle}' +
+    '.no-bdr{border:none!important}' +
+    '.title{font-size:14pt;font-weight:bold;text-align:center;border:none!important}' +
+    '.sub{font-size:10pt;font-weight:bold;text-align:center;border:none!important}' +
+    '.bg-teal{background:#a7f3d0;font-weight:bold;text-align:center}' +
+    '.bg-blue{background:#bae6fd;font-weight:bold;text-align:center}' +
+    '.bg-head{background:#e2e8f0;font-weight:bold;text-align:center}' +
+    '.bg-sum{background:#fef3c7;font-weight:bold}' +
+    '.num{text-align:right}' +
+    '.ctr{text-align:center}' +
+    '</style></head><body>' + htmlBody + '</body></html>';
+
+  var blob = new Blob(['\uFEFF' + template], {type: 'application/vnd.ms-excel;charset=utf-8;'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.style.display = 'none';
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
   a.click();
+  setTimeout(function(){
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 100);
 }
 
 function csvHarian(){
-  const siteNama=document.getElementById('qSite').value || (usr&&usr.s!=='ALL'?usr.s:'SEMUA SITE');
-  const totPas=db.filter(x=>x.aktivitas==='PASANG').length;
-  const totLep=db.filter(x=>x.aktivitas==='LEPAS').length;
+  var qS = document.getElementById('qSite').value;
+  var siteNama = qS ? qS : ((usr && usr.s !== 'ALL') ? usr.s : 'SEMUA_SITE');
+  var totPas = db.filter(function(x){ return x.aktivitas === 'PASANG'; }).length;
+  var totLep = db.filter(function(x){ return x.aktivitas === 'LEPAS'; }).length;
 
-  let rows=db.map((d,i)=>`<tr>
-    <td class="ctr">${i+1}</td>
-    <td class="ctr">${d.site}</td>
-    <td class="ctr">${d.tanggal}</td>
-    <td class="ctr"><b>${d.aktivitas}</b></td>
-    <td>${d.mekanik}</td>
-    <td class="ctr"><b>${d.unit}</b></td>
-    <td class="ctr">${(d.posisi||'-').split(' ')[0]}</td>
-    <td>${d.merk}</td>
-    <td class="ctr"><b>${d.snBan}</b></td>
-    <td class="num">${Number(d.km)||0}</td>
-    <td class="ctr">${d.status}</td>
-    <td class="ctr">${d.keterangan}</td>
-    <td>${d.ketLepas||'-'}</td>
-  </tr>`).join('');
+  var rows = db.map(function(d, i){
+    var posTxt = (d.posisi || '-').split(' ')[0];
+    return '<tr>' +
+      '<td class="ctr">' + (i + 1) + '</td>' +
+      '<td class="ctr">' + (d.site || '-') + '</td>' +
+      '<td class="ctr">' + (d.tanggal || '-') + '</td>' +
+      '<td class="ctr"><b>' + (d.aktivitas || '-') + '</b></td>' +
+      '<td>' + (d.mekanik || '-') + '</td>' +
+      '<td class="ctr"><b>' + (d.unit || '-') + '</b></td>' +
+      '<td class="ctr">' + posTxt + '</td>' +
+      '<td>' + (d.merk || '-') + '</td>' +
+      '<td class="ctr"><b>' + (d.snBan || '-') + '</b></td>' +
+      '<td class="num">' + (Number(d.km) || 0) + '</td>' +
+      '<td class="ctr">' + (d.status || '-') + '</td>' +
+      '<td class="ctr">' + (d.keterangan || '-') + '</td>' +
+      '<td>' + (d.ketLepas || '-') + '</td>' +
+    '</tr>';
+  }).join('');
 
-  const html=`
-  <table>
-    <tr><td colspan="13" class="title">LAPORAN HARIAN PEMAKAIAN TYRE - SITE ${siteNama}</td></tr>
-    <tr><td colspan="13" class="sub">Dicetak pada: ${new Date().toLocaleDateString('id-ID')}</td></tr>
-    <tr><td colspan="13" class="no-bdr"></td></tr>
-    <tr>
-      <td colspan="2" class="bg-sum">TOTAL CATATAN</td><td class="ctr"><b>${db.length}</b></td>
-      <td colspan="2" class="bg-teal">TOTAL PASANG</td><td class="ctr"><b>${totPas}</b></td>
-      <td colspan="2" class="bg-blue">TOTAL LEPAS</td><td class="ctr"><b>${totLep}</b></td>
-      <td colspan="4" class="no-bdr"></td>
-    </tr>
-    <tr><td colspan="13" class="no-bdr"></td></tr>
-    <tr>
-      <th rowspan="2" class="bg-head">NO</th>
-      <th rowspan="2" class="bg-head">SITE</th>
-      <th rowspan="2" class="bg-head">TANGGAL</th>
-      <th rowspan="2" class="bg-head">AKTIVITAS</th>
-      <th colspan="5" class="bg-teal">IDENTITAS BAN & UNIT</th>
-      <th colspan="4" class="bg-blue">STATUS & KETERANGAN</th>
-    </tr>
-    <tr>
-      <th class="bg-teal">UKURAN BAN</th>
-      <th class="bg-teal">NO. UNIT</th>
-      <th class="bg-teal">POSISI</th>
-      <th class="bg-teal">MERK BAN</th>
-      <th class="bg-teal">SN BAN</th>
-      <th class="bg-blue">KM / HM UNIT</th>
-      <th class="bg-blue">KONDISI</th>
-      <th class="bg-blue">STATUS AKHIR</th>
-      <th class="bg-blue">KETERANGAN LEPAS</th>
-    </tr>
-    ${rows}
-  </table>`;
-  exportExcelStyled(`Laporan_Harian_Tyre_${siteNama}.xls`,html);
+  var html = '<table>' +
+    '<tr><td colspan="13" class="title">LAPORAN HARIAN PEMAKAIAN TYRE - SITE ' + siteNama + '</td></tr>' +
+    '<tr><td colspan="13" class="sub">Dicetak pada: ' + new Date().toLocaleDateString('id-ID') + '</td></tr>' +
+    '<tr><td colspan="13" class="no-bdr"></td></tr>' +
+    '<tr>' +
+      '<td colspan="2" class="bg-sum">TOTAL CATATAN</td><td class="ctr"><b>' + db.length + '</b></td>' +
+      '<td colspan="2" class="bg-teal">TOTAL PASANG</td><td class="ctr"><b>' + totPas + '</b></td>' +
+      '<td colspan="2" class="bg-blue">TOTAL LEPAS</td><td class="ctr"><b>' + totLep + '</b></td>' +
+      '<td colspan="4" class="no-bdr"></td>' +
+    '</tr>' +
+    '<tr><td colspan="13" class="no-bdr"></td></tr>' +
+    '<tr>' +
+      '<th rowspan="2" class="bg-head">NO</th>' +
+      '<th rowspan="2" class="bg-head">SITE</th>' +
+      '<th rowspan="2" class="bg-head">TANGGAL</th>' +
+      '<th rowspan="2" class="bg-head">AKTIVITAS</th>' +
+      '<th colspan="5" class="bg-teal">IDENTITAS BAN &amp; UNIT</th>' +
+      '<th colspan="4" class="bg-blue">STATUS &amp; KETERANGAN</th>' +
+    '</tr>' +
+    '<tr>' +
+      '<th class="bg-teal">UKURAN BAN</th>' +
+      '<th class="bg-teal">NO. UNIT</th>' +
+      '<th class="bg-teal">POSISI</th>' +
+      '<th class="bg-teal">MERK BAN</th>' +
+      '<th class="bg-teal">SN BAN</th>' +
+      '<th class="bg-blue">KM / HM UNIT</th>' +
+      '<th class="bg-blue">KONDISI</th>' +
+      '<th class="bg-blue">STATUS AKHIR</th>' +
+      '<th class="bg-blue">KETERANGAN LEPAS</th>' +
+    </tr>' +
+    rows +
+  '</table>';
+
+  exportExcelStyled('Laporan_Harian_Tyre_' + siteNama + '.xls', html);
 }
 
 function csvUmur(){
-  const siteNama=(usr&&usr.s!=='ALL')?usr.s:'SEMUA SITE';
-  const data=hitungUmur();
-  const selesai=data.filter(u=>u.selesai);
-  const avgKm=selesai.length?Math.round(selesai.reduce((a,b)=>a+b.totKm,0)/selesai.length):0;
-  const kmLow=selesai.filter(u=>u.totKm<=15000);
-  const kmHigh=selesai.filter(u=>u.totKm>15000);
-  const avgLow=kmLow.length?Math.round(kmLow.reduce((a,b)=>a+b.totKm,0)/kmLow.length):0;
-  const avgHigh=kmHigh.length?Math.round(kmHigh.reduce((a,b)=>a+b.totKm,0)/kmHigh.length):0;
+  var siteNama = (usr && usr.s !== 'ALL') ? usr.s : 'SEMUA_SITE';
+  var data = hitungUmur();
+  var selesai = data.filter(function(u){ return u.selesai; });
+  var avgKm = selesai.length ? Math.round(selesai.reduce(function(a, b){ return a + b.totKm; }, 0) / selesai.length) : 0;
+  var kmLow = selesai.filter(function(u){ return u.totKm <= 15000; });
+  var kmHigh = selesai.filter(function(u){ return u.totKm > 15000; });
+  var avgLow = kmLow.length ? Math.round(kmLow.reduce(function(a, b){ return a + b.totKm; }, 0) / kmLow.length) : 0;
+  var avgHigh = kmHigh.length ? Math.round(kmHigh.reduce(function(a, b){ return a + b.totKm; }, 0) / kmHigh.length) : 0;
 
-  // Hitung rincian kerusakan
-  const byRusak={};
-  selesai.forEach(u=>{
-    const k=u.ketL&&u.ketL!=='-'?u.ketL:'TIDAK ADA KETERANGAN';
-    if(!byRusak[k])byRusak[k]={qty:0,sumKm:0};
+  var byRusak = {};
+  selesai.forEach(function(u){
+    var k = (u.ketL && u.ketL !== '-') ? u.ketL : 'TIDAK ADA KETERANGAN';
+    if(!byRusak[k]) byRusak[k] = {qty: 0, sumKm: 0};
     byRusak[k].qty++;
-    byRusak[k].sumKm+=u.totKm;
+    byRusak[k].sumKm += u.totKm;
   });
-  const listRusak=Object.entries(byRusak).sort((a,b)=>b[1].qty-a[1].qty);
 
-  let rows=data.map((u,i)=>`<tr>
-    <td class="ctr">${i+1}</td>
-    <td class="ctr">${u.site}</td>
-    <td class="ctr"><b>${u.sn}</b></td>
-    <td>${u.merk}</td>
-    <td>${u.uk}</td>
-    <td class="ctr"><b>${u.unit}</b></td>
-    <td class="ctr">${(u.pos||'-').split(' ')[0]}</td>
-    <td class="ctr">${u.tglP||'-'}</td>
-    <td class="num">${u.kmP||0}</td>
-    <td class="ctr">${u.tglL||'TERPASANG'}</td>
-    <td class="num">${u.kmL||0}</td>
-    <td class="num">${u.hari}</td>
-    <td class="num"><b>${u.selesai?u.totKm:0}</b></td>
-    <td class="ctr">${u.ket}</td>
-    <td>${u.ketL}</td>
-    <td class="ctr">${u.rem}</td>
-  </tr>`).join('');
+  var listRusak = Object.entries(byRusak).sort(function(a, b){ return b[1].qty - a[1].qty; });
 
-  let tabelRusak=`<tr><th colspan="3" class="bg-sum">RINCIAN KERUSAKAN (BAN LEPAS)</th></tr>
-    <tr><th class="bg-head">KETERANGAN LEPAS</th><th class="bg-head">QTY</th><th class="bg-head">RATA-RATA KM</th></tr>`+
-    listRusak.map(([alasan,v])=>`<tr><td>${alasan}</td><td class="ctr">${v.qty}</td><td class="num">${Math.round(v.sumKm/v.qty)}</td></tr>`).join('');
+  var rows = data.map(function(u, i){
+    var posTxt = (u.pos || '-').split(' ')[0];
+    return '<tr>' +
+      '<td class="ctr">' + (i + 1) + '</td>' +
+      '<td class="ctr">' + u.site + '</td>' +
+      '<td class="ctr"><b>' + u.sn + '</b></td>' +
+      '<td>' + u.merk + '</td>' +
+      '<td>' + u.uk + '</td>' +
+      '<td class="ctr"><b>' + u.unit + '</b></td>' +
+      '<td class="ctr">' + posTxt + '</td>' +
+      '<td class="ctr">' + (u.tglP || '-') + '</td>' +
+      '<td class="num">' + (u.kmP || 0) + '</td>' +
+      '<td class="ctr">' + (u.tglL || 'TERPASANG') + '</td>' +
+      '<td class="num">' + (u.kmL || 0) + '</td>' +
+      '<td class="num">' + u.hari + '</td>' +
+      '<td class="num"><b>' + (u.selesai ? u.totKm : 0) + '</b></td>' +
+      '<td class="ctr">' + u.ket + '</td>' +
+      '<td>' + u.ketL + '</td>' +
+      '<td class="ctr">' + u.rem + '</td>' +
+    '</tr>';
+  }).join('');
 
-  const html=`
-  <table>
-    <tr><td colspan="16" class="title">LAPORAN REKAP UMUR & LIFETIME TYRE - SITE ${siteNama}</td></tr>
-    <tr><td colspan="16" class="no-bdr"></td></tr>
-    <tr>
-      <td colspan="2" class="bg-sum">TOTAL BAN TERDATA</td><td class="ctr"><b>${data.length}</b></td>
-      <td class="no-bdr"></td>
-      <td colspan="2" class="bg-teal">BAN SELESAI (LEPAS)</td><td class="ctr"><b>${selesai.length}</b></td>
-      <td class="no-bdr"></td>
-      <td colspan="2" class="bg-blue">RATA-RATA KM (<=15.000)</td><td class="num"><b>${avgLow}</b></td>
-      <td class="no-bdr"></td>
-      <td colspan="2" class="bg-blue">RATA-RATA KM (>15.000)</td><td colspan="2" class="num"><b>${avgHigh}</b></td>
-    </tr>
-    <tr>
-      <td colspan="2" class="bg-sum">RATA-RATA KM KESELURUHAN</td><td class="num"><b>${avgKm}</b></td>
-      <td colspan="13" class="no-bdr"></td>
-    </tr>
-    <tr><td colspan="16" class="no-bdr"></td></tr>
-    <tr>
-      <th rowspan="2" class="bg-head">NO</th>
-      <th rowspan="2" class="bg-head">SITE</th>
-      <th colspan="5" class="bg-teal">IDENTITAS BAN & UNIT</th>
-      <th colspan="4" class="bg-head">RIWAYAT PASANG & LEPAS</th>
-      <th colspan="2" class="bg-blue">TOTAL PEMAKAIAN</th>
-      <th colspan="3" class="bg-head">STATUS & REMARKS</th>
-    </tr>
-    <tr>
-      <th class="bg-teal">SN BAN</th>
-      <th class="bg-teal">MERK</th>
-      <th class="bg-teal">UKURAN</th>
-      <th class="bg-teal">NO. UNIT</th>
-      <th class="bg-teal">POSISI</th>
-      <th class="bg-head">TGL PASANG</th>
-      <th class="bg-head">KM PASANG</th>
-      <th class="bg-head">TGL LEPAS</th>
-      <th class="bg-head">KM LEPAS</th>
-      <th class="bg-blue">TOTAL HARI</th>
-      <th class="bg-blue">TOTAL KM</th>
-      <th class="bg-head">STATUS AKHIR</th>
-      <th class="bg-head">KET. LEPAS</th>
-      <th class="bg-head">REMARKS</th>
-    </tr>
-    ${rows}
-    <tr><td colspan="16" class="no-bdr"></td></tr>
-  </table>
-  <table>${tabelRusak}</table>`;
-  exportExcelStyled(`Laporan_Umur_Tyre_${siteNama}.xls`,html);
+  var tabelRusak = '<tr><th colspan="3" class="bg-sum">RINCIAN KERUSAKAN (BAN LEPAS)</th></tr>' +
+    '<tr><th class="bg-head">KETERANGAN LEPAS</th><th class="bg-head">QTY</th><th class="bg-head">RATA-RATA KM</th></tr>' +
+    listRusak.map(function(item){
+      var namaAlasan = item[0];
+      var detail = item[1];
+      return '<tr><td>' + namaAlasan + '</td><td class="ctr">' + detail.qty + '</td><td class="num">' + Math.round(detail.sumKm / detail.qty) + '</td></tr>';
+    }).join('');
+
+  var html = '<table>' +
+    '<tr><td colspan="16" class="title">LAPORAN REKAP UMUR &amp; LIFETIME TYRE - SITE ' + siteNama + '</td></tr>' +
+    '<tr><td colspan="16" class="no-bdr"></td></tr>' +
+    '<tr>' +
+      '<td colspan="2" class="bg-sum">TOTAL BAN TERDATA</td><td class="ctr"><b>' + data.length + '</b></td>' +
+      '<td class="no-bdr"></td>' +
+      '<td colspan="2" class="bg-teal">BAN SELESAI (LEPAS)</td><td class="ctr"><b>' + selesai.length + '</b></td>' +
+      '<td class="no-bdr"></td>' +
+      '<td colspan="2" class="bg-blue">RATA-RATA KM (&lt;=15.000)</td><td class="num"><b>' + avgLow + '</b></td>' +
+      '<td class="no-bdr"></td>' +
+      '<td colspan="2" class="bg-blue">RATA-RATA KM (&gt;15.000)</td><td colspan="2" class="num"><b>' + avgHigh + '</b></td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td colspan="2" class="bg-sum">RATA-RATA KM KESELURUHAN</td><td class="num"><b>' + avgKm + '</b></td>' +
+      '<td colspan="13" class="no-bdr"></td>' +
+    '</tr>' +
+    '<tr><td colspan="16" class="no-bdr"></td></tr>' +
+    '<tr>' +
+      '<th rowspan="2" class="bg-head">NO</th>' +
+      '<th rowspan="2" class="bg-head">SITE</th>' +
+      '<th colspan="5" class="bg-teal">IDENTITAS BAN &amp; UNIT</th>' +
+      '<th colspan="4" class="bg-head">RIWAYAT PASANG &amp; LEPAS</th>' +
+      '<th colspan="2" class="bg-blue">TOTAL PEMAKAIAN</th>' +
+      '<th colspan="3" class="bg-head">STATUS &amp; REMARKS</th>' +
+    '</tr>' +
+    '<tr>' +
+      '<th class="bg-teal">SN BAN</th>' +
+      '<th class="bg-teal">MERK</th>' +
+      '<th class="bg-teal">UKURAN</th>' +
+      '<th class="bg-teal">NO. UNIT</th>' +
+      '<th class="bg-teal">POSISI</th>' +
+      '<th class="bg-head">TGL PASANG</th>' +
+      '<th class="bg-head">KM PASANG</th>' +
+      '<th class="bg-head">TGL LEPAS</th>' +
+      '<th class="bg-head">KM LEPAS</th>' +
+      '<th class="bg-blue">TOTAL HARI</th>' +
+      '<th class="bg-blue">TOTAL KM</th>' +
+      '<th class="bg-head">STATUS AKHIR</th>' +
+      '<th class="bg-head">KET. LEPAS</th>' +
+      '<th class="bg-head">REMARKS</th>' +
+    </tr>' +
+    rows +
+    '<tr><td colspan="16" class="no-bdr"></td></tr>' +
+  '</table>' +
+  '<table>' + tabelRusak + '</table>';
+
+  exportExcelStyled('Laporan_Umur_Tyre_' + siteNama + '.xls', html);
 }
 
 function editData(idx){

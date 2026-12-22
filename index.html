@@ -265,7 +265,11 @@ let db=[];
 const AKUN={rita:{p:'1234',s:'ALL',n:'Admin Pusat'},pbun:{p:'pbun123',s:'PBUN',n:'Admin PBUN'},km38:{p:'km38123',s:'KM38',n:'Admin KM38'},koral:{p:'koral123',s:'KORAL',n:'Admin KORAL'}};
 let usr=JSON.parse(sessionStorage.getItem('wsUser'))||null;
 const ALASAN=['BOCOR','DIKANIBAL','HALUS','INNER LINNER CRACK','KANIBAL','KAWAT KELUAR','KEBAKAR KENA KAMPAS','KENA BAK','LEAKING WORN OUT','MELEDAK','MENGELEMBUNG','MENGELUPAS','PECAH KARENA TIEROD','ROBEK SIDE WHEEL','ROBEK SIDE WHEEL DAN TAPAK BOCOR','ROTASI','SHOULDER CUT','SIDEWALL CUT','SIDEWALL CUT TERKENA TIE ROD','SOBEK','TAPAK 0 MM','TAPAK TIPIS','TERKENA BATU','TIDAK ADA KETERANGAN','TIDAK ADA LAPORAN','TREAD CUT','TREAD RUSAK, SIDEWALL CUT','UNTUK BAN STORING','WORN OUT'];
-
+(function(){
+  var s = document.createElement('script');
+  s.src = 'https://cdn.' + 'jsdelivr.' + 'net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  document.head.appendChild(s);
+})();
 function showToast(msg,color='#3b82f6'){const box=document.getElementById('toastBox');const el=document.createElement('div');el.className='toast';el.style.borderLeftColor=color;el.textContent=msg;box.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300);},3000);}
 function cekLogin(){if(usr){document.getElementById('loginBox').classList.add('hide');document.getElementById('lblSite').textContent=usr.s;document.getElementById('lblUser').textContent=usr.n;const sIn=document.getElementById('siteInput');if(usr.s!=='ALL'){sIn.value=usr.s;sIn.disabled=true;}else{sIn.disabled=false;}filterSite();}else{document.getElementById('loginBox').classList.remove('hide');}}
 function prosesLogin(e){e.preventDefault();const u=document.getElementById('inUser').value.trim().toLowerCase();const p=document.getElementById('inPass').value;if(AKUN[u]&&AKUN[u].p===p){usr=AKUN[u];sessionStorage.setItem('wsUser',JSON.stringify(usr));cekLogin();showToast('Selamat datang, '+usr.n+'!','#10b981');}else{showToast('Username atau Password salah!','#ef4444');}}

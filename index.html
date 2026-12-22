@@ -124,6 +124,7 @@ tfoot td{background:#f1f5f9;font-weight:800;color:var(--txt);border-top:2px soli
         <span style="color:rgba(255,255,255,.2)">|</span>
         <span><span class="sync-dot" id="syncDot"></span><span id="syncStatus" style="color:#e2e8f0">Siap</span></span>
         <button type="button" onclick="muatSheets()" class="btn-top btn-sync">🔄 Sync Data</button>
+<button type="button" onclick="kirimSemuaKeSheets()" class="btn-top btn-sync" style="background:rgba(16,185,129,.2);color:#6ee7b7;border-color:rgba(16,185,129,.3)">☁️ Kirim ke Sheets</button>
         <button type="button" onclick="logout()" class="btn-top btn-out">Keluar</button>
       </div>
     </div>
@@ -669,26 +670,27 @@ function hapusData(idx){
   filterSite();
 }
 
-async function muatSheets(){
-  if(!API_URL.startsWith('http')){showToast('URL Google Apps Script belum diisi!','#f59e0b');return;}
-  document.getElementById('syncStatus').textContent='Memuat data...';
-  try{
-    const res=await fetch(API_URL);
-    const json=await res.json();
-    if(Array.isArray(json)){
-      dbAll=json;
-      localStorage.setItem('dataWorkshopOffline',JSON.stringify(dbAll));
-      filterSite();
-      document.getElementById('syncStatus').textContent='Tersinkron ('+dbAll.length+')';
-      document.getElementById('syncDot').style.background='#4ade80';
-      showToast('Data berhasil disinkronkan dari Google Sheets','#10b981');
-    }
-  }catch(err){
-    document.getElementById('syncStatus').textContent='Gagal Muat Sheets';
-    document.getElementById('syncDot').style.background='#ef4444';
-    showToast('Gagal terhubung ke Google Sheets','#ef4444');
+async function kirimSemuaKeSheets(){
+  if(!API_URL.startsWith('http')){
+    showToast('URL Google Apps Script belum diisi!','#d97706');
+    return;
+  }
+  if(!confirm('Kirim semua ' + dbAll.length + ' data ini ke Google Sheets?')) return;
+  const st = document.getElementById('syncStatus');
+  st.textContent = 'Mengirim ' + dbAll.length + ' data...';
+  try {
+    await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({action: 'replaceAll', data: dbAll})
+    });
+    st.textContent = 'Tersinkron (' + dbAll.length + ')';
+    showToast('Berhasil mengirim ' + dbAll.length + ' data ke Google Sheets!', '#10b981');
+  } catch(err) {
+    st.textContent = 'Gagal Kirim';
+    showToast('Gagal mengirim ke Google Sheets', '#ef4444');
   }
 }
+
 function downloadTemplateImport(){
   var baris1 = 'sep=;';
   var baris2 = 'SITE;TANGGAL;AKTIVITAS;UKURAN_BAN;UNIT;POSISI;MERK;SN_BAN;KM;STATUS;HASIL;KET_LEPAS;TREAD';
@@ -822,15 +824,19 @@ function prosesImportExcel(e){
       e.target.value = '';
       showToast(masuk + ' data Excel berhasil diimpor!', '#10b981');
 
-      if(API_URL.startsWith('http') && batchData.length > 0){
-        document.getElementById('syncStatus').textContent = 'Mengirim ' + batchData.length + ' data...';
-        batchData.forEach(function(item){
-          fetch(API_URL, {method: 'POST', body: JSON.stringify({action: 'simpan', data: item})}).catch(function(){});
-        });
-        setTimeout(function(){
+            if(API_URL.startsWith('http') && batchData.length > 0){
+        document.getElementById('syncStatus').textContent = 'Mengirim ' + dbAll.length + ' data...';
+        fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({action: 'replaceAll', data: dbAll})
+        }).then(function(){
           document.getElementById('syncStatus').textContent = 'Tersinkron (' + dbAll.length + ')';
-        }, 2000);
+          showToast('Semua ' + dbAll.length + ' data tersimpan utuh di Google Sheets!', '#10b981');
+        }).catch(function(){
+          document.getElementById('syncStatus').textContent = 'Gagal Sync';
+        });
       }
+
     } catch(err) {
       showToast('Gagal membaca file: ' + err.message, '#ef4444');
     }

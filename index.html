@@ -157,6 +157,7 @@ tfoot td{background:#f1f5f9;font-weight:800;color:var(--txt);border-top:2px soli
           <div><label>Merk Ban</label><input type="text" id="merk" list="dlMerk" placeholder="Contoh: BRIDGESTONE" autocomplete="off" required><datalist id="dlMerk"></datalist></div>
           <div><label>SN Ban</label><input type="text" id="sn" list="dlSn" placeholder="Nomor Seri Ban" autocomplete="off" onchange="autoSn()" required><datalist id="dlSn"></datalist></div>
           <div><label>KM / HM Unit</label><input type="number" id="km" placeholder="Contoh: 45200" required></div>
+<div><label>Tread / Tapak (mm)</label><input type="number" step="0.1" id="tread" placeholder="Contoh: 18.5"></div>
           <div><label>Status Ban</label><select id="sts"><option value="BARU">BARU</option><option value="BEKAS">BEKAS</option></select></div>
           <div><label>Hasil / Status Akhir</label><select id="ket"><option value="RUNNING">RUNNING (TERPASANG)</option><option value="SCRAP">SCRAP</option><option value="REPAIR">REPAIR / VULKANISIR</option><option value="STOK BEKAS">STOK BEKAS</option></select></div>
           <div><label>Keterangan Lepas (Alasan)</label><input type="text" id="ketLepas" list="dlKetLepas" placeholder="Pilih / ketik alasan lepas" autocomplete="off"><datalist id="dlKetLepas"></datalist></div>
@@ -199,7 +200,7 @@ tfoot td{background:#f1f5f9;font-weight:800;color:var(--txt);border-top:2px soli
       </div>
       <div class="tbl-box">
         <table>
-          <thead><tr><th>No</th><th>Site</th><th>Tanggal</th><th>Aktivitas</th><th>Ukuran Ban</th><th>Unit</th><th>Posisi</th><th>Merk</th><th>SN Ban</th><th>KM/HM Unit</th><th>Status</th><th>Hasil</th><th>Ket. Lepas</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>No</th><th>Site</th><th>Tanggal</th><th>Aktivitas</th><th>Ukuran Ban</th><th>Unit</th><th>Posisi</th><th>Merk</th><th>SN Ban</th><th>KM/HM Unit</th><th>Tread (mm)</th><th>Status</th><th>Hasil</th><th>Ket. Lepas</th><th>Aksi</th></tr></thead>
           <tbody id="tbHarian"></tbody>
         </table>
       </div>

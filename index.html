@@ -451,103 +451,128 @@ function csvHarian(){
   exportExcelStyled('Laporan_Harian_Tyre_' + siteNama + '.xls', html);
 }
 
-function csvUmur(){
+function csvAnalisa(){
   var siteNama = (usr && usr.s !== 'ALL') ? usr.s : 'SEMUA_SITE';
-  var data = hitungUmur();
-  var selesai = data.filter(function(u){ return u.selesai; });
-  var avgKm = selesai.length ? Math.round(selesai.reduce(function(a, b){ return a + b.totKm; }, 0) / selesai.length) : 0;
-  var kmLow = selesai.filter(function(u){ return u.totKm <= 15000; });
-  var kmHigh = selesai.filter(function(u){ return u.totKm > 15000; });
-  var avgLow = kmLow.length ? Math.round(kmLow.reduce(function(a, b){ return a + b.totKm; }, 0) / kmLow.length) : 0;
-  var avgHigh = kmHigh.length ? Math.round(kmHigh.reduce(function(a, b){ return a + b.totKm; }, 0) / kmHigh.length) : 0;
+  var t1 = document.getElementById('aTgl1').value || 'Awal';
+  var t2 = document.getElementById('aTgl2').value || 'Sekarang';
+  var aKet = document.getElementById('aKet').value || 'SEMUA STATUS';
+  var aPos = document.getElementById('aPos').value || 'SEMUA (FR & RR)';
+  var qUnit = document.getElementById('qUnitAnalisa').value.toLowerCase();
 
-  var byRusak = {};
-  selesai.forEach(function(u){
-    var k = (u.ketL && u.ketL !== '-') ? u.ketL : 'TIDAK ADA KETERANGAN';
-    if(!byRusak[k]) byRusak[k] = {qty: 0, sumKm: 0};
-    byRusak[k].qty++;
-    byRusak[k].sumKm += u.totKm;
+  var dataSelesai = hitungUmur().filter(function(u){
+    if(!u.selesai) return false;
+    if(document.getElementById('aTgl1').value && u.tglL < document.getElementById('aTgl1').value) return false;
+    if(document.getElementById('aTgl2').value && u.tglL > document.getElementById('aTgl2').value) return false;
+    if(document.getElementById('aKet').value && u.ket !== document.getElementById('aKet').value) return false;
+    if(document.getElementById('aPos').value === 'DEPAN' && !u.pos.startsWith('F')) return false;
+    if(document.getElementById('aPos').value === 'BELAKANG' && !u.pos.startsWith('R')) return false;
+    return true;
   });
 
-  var listRusak = Object.entries(byRusak).sort(function(a, b){ return b[1].qty - a[1].qty; });
+  // 1. Data Per Merk
+  var byMerk = {};
+  dataSelesai.forEach(function(u){
+    var k = u.merk || 'TANPA MERK';
+    if(!byMerk[k]) byMerk[k] = {merk: k, kms: [], haris: []};
+    byMerk[k].kms.push(u.totKm);
+    byMerk[k].haris.push(u.hari);
+  });
+  var listMerk = Object.values(byMerk).sort(function(a, b){ return b.kms.length - a.kms.length; });
+  var totQty = 0, allKms = [], allHaris = [];
 
-  var rows = data.map(function(u, i){
-    var posTxt = (u.pos || '-').split(' ')[0];
+  var rowsMerk = listMerk.map(function(m, i){
+    var qty = m.kms.length;
+    var low = Math.min.apply(null, m.kms);
+    var peak = Math.max.apply(null, m.kms);
+    var avgKm = Math.round(m.kms.reduce(function(a, b){ return a + b; }, 0) / qty);
+    var avgHari = Math.round(m.haris.reduce(function(a, b){ return a + b; }, 0) / qty);
+    totQty += qty;
+    allKms = allKms.concat(m.kms);
+    allHaris = allHaris.concat(m.haris);
     return '<tr>' +
       '<td class="ctr">' + (i + 1) + '</td>' +
-      '<td class="ctr">' + u.site + '</td>' +
-      '<td class="ctr"><b>' + u.sn + '</b></td>' +
-      '<td>' + u.merk + '</td>' +
-      '<td>' + u.uk + '</td>' +
-      '<td class="ctr"><b>' + u.unit + '</b></td>' +
-      '<td class="ctr">' + posTxt + '</td>' +
-      '<td class="ctr">' + (u.tglP || '-') + '</td>' +
-      '<td class="num">' + (u.kmP || 0) + '</td>' +
-      '<td class="ctr">' + (u.tglL || 'TERPASANG') + '</td>' +
-      '<td class="num">' + (u.kmL || 0) + '</td>' +
-      '<td class="num">' + u.hari + '</td>' +
-      '<td class="num"><b>' + (u.selesai ? u.totKm : 0) + '</b></td>' +
-      '<td class="ctr">' + u.ket + '</td>' +
-      '<td>' + u.ketL + '</td>' +
-      '<td class="ctr">' + u.rem + '</td>' +
+      '<td><b>' + m.merk + '</b></td>' +
+      '<td class="ctr">' + qty + '</td>' +
+      '<td class="num">' + low + '</td>' +
+      '<td class="num">' + peak + '</td>' +
+      '<td class="num"><b>' + avgKm + '</b></td>' +
+      '<td class="ctr">' + avgHari + ' Hari</td>' +
     '</tr>';
   }).join('');
 
-  var tabelRusak = '<tr><th colspan="3" class="bg-sum">RINCIAN KERUSAKAN (BAN LEPAS)</th></tr>' +
-    '<tr><th class="bg-head">KETERANGAN LEPAS</th><th class="bg-head">QTY</th><th class="bg-head">RATA-RATA KM</th></tr>' +
-    listRusak.map(function(item){
-      var namaAlasan = item[0];
-      var detail = item[1];
-      return '<tr><td>' + namaAlasan + '</td><td class="ctr">' + detail.qty + '</td><td class="num">' + Math.round(detail.sumKm / detail.qty) + '</td></tr>';
-    }).join('');
+  var footMerk = '';
+  if(totQty > 0){
+    footMerk = '<tr class="bg-sum">' +
+      '<td colspan="2" class="ctr">TOTAL / RATA-RATA KESELURUHAN</td>' +
+      '<td class="ctr">' + totQty + '</td>' +
+      '<td class="num">' + Math.min.apply(null, allKms) + '</td>' +
+      '<td class="num">' + Math.max.apply(null, allKms) + '</td>' +
+      '<td class="num">' + Math.round(allKms.reduce(function(a, b){ return a + b; }, 0) / totQty) + '</td>' +
+      '<td class="ctr">' + Math.round(allHaris.reduce(function(a, b){ return a + b; }, 0) / totQty) + ' Hari</td>' +
+    '</tr>';
+  }
+
+  // 2. Data Per Unit
+  var byUnit = {};
+  dataSelesai.forEach(function(u){
+    var unitName = u.unitL || u.unitP || 'UNKNOWN';
+    if(qUnit && unitName.toLowerCase().indexOf(qUnit) === -1) return;
+    var key = u.site + '|' + unitName;
+    if(!byUnit[key]) byUnit[key] = {site: u.site, unit: unitName, kms: []};
+    byUnit[key].kms.push(u.totKm);
+  });
+  var listUnit = Object.values(byUnit).sort(function(a, b){ return b.kms.length - a.kms.length; });
+
+  var rowsUnit = listUnit.map(function(u, i){
+    var qty = u.kms.length;
+    var low = Math.min.apply(null, u.kms);
+    var peak = Math.max.apply(null, u.kms);
+    var sumKm = u.kms.reduce(function(a, b){ return a + b; }, 0);
+    var avgKm = Math.round(sumKm / qty);
+    return '<tr>' +
+      '<td class="ctr">' + (i + 1) + '</td>' +
+      '<td class="ctr">' + u.site + '</td>' +
+      '<td class="ctr"><b>' + u.unit + '</b></td>' +
+      '<td class="ctr">' + qty + '</td>' +
+      '<td class="num">' + low + '</td>' +
+      '<td class="num">' + peak + '</td>' +
+      '<td class="num"><b>' + avgKm + '</b></td>' +
+      '<td class="num">' + sumKm + '</td>' +
+    '</tr>';
+  }).join('');
 
   var html = '<table>' +
-    '<tr><td colspan="16" class="title">LAPORAN REKAP UMUR &amp; LIFETIME TYRE - SITE ' + siteNama + '</td></tr>' +
-    '<tr><td colspan="16" class="no-bdr"></td></tr>' +
+    '<tr><td colspan="8" class="title">LAPORAN ANALISA LIFETIME MERK &amp; UNIT - SITE ' + siteNama + '</td></tr>' +
+    '<tr><td colspan="8" class="sub">Periode: ' + t1 + ' s/d ' + t2 + ' | Status: ' + aKet + ' | Posisi: ' + aPos + '</td></tr>' +
+    '<tr><td colspan="8" class="no-bdr"></td></tr>' +
+    '<tr><th colspan="7" class="bg-teal">1. REKAPITULASI PEMAKAIAN PER MERK BAN</th><td class="no-bdr"></td></tr>' +
     '<tr>' +
-      '<td colspan="2" class="bg-sum">TOTAL BAN TERDATA</td><td class="ctr"><b>' + data.length + '</b></td>' +
+      '<th class="bg-head">NO</th>' +
+      '<th class="bg-head">MERK BAN</th>' +
+      '<th class="bg-head">QTY BAN</th>' +
+      '<th class="bg-head">LOW LIFETIME (KM)</th>' +
+      '<th class="bg-head">PEAK LIFETIME (KM)</th>' +
+      '<th class="bg-head">RATA-RATA KM</th>' +
+      '<th class="bg-head">RATA-RATA HARI</th>' +
       '<td class="no-bdr"></td>' +
-      '<td colspan="2" class="bg-teal">BAN SELESAI (LEPAS)</td><td class="ctr"><b>' + selesai.length + '</b></td>' +
-      '<td class="no-bdr"></td>' +
-      '<td colspan="2" class="bg-blue">RATA-RATA KM (&lt;=15.000)</td><td class="num"><b>' + avgLow + '</b></td>' +
-      '<td class="no-bdr"></td>' +
-      '<td colspan="2" class="bg-blue">RATA-RATA KM (&gt;15.000)</td><td colspan="2" class="num"><b>' + avgHigh + '</b></td>' +
     '</tr>' +
+    rowsMerk + footMerk +
+    '<tr><td colspan="8" class="no-bdr"></td></tr>' +
+    '<tr><th colspan="8" class="bg-blue">2. PENGECEKAN LIFETIME PER UNIT</th></tr>' +
     '<tr>' +
-      '<td colspan="2" class="bg-sum">RATA-RATA KM KESELURUHAN</td><td class="num"><b>' + avgKm + '</b></td>' +
-      '<td colspan="13" class="no-bdr"></td>' +
+      '<th class="bg-head">NO</th>' +
+      '<th class="bg-head">SITE</th>' +
+      '<th class="bg-head">NO. UNIT</th>' +
+      '<th class="bg-head">QTY BAN</th>' +
+      '<th class="bg-head">LOW LIFETIME (KM)</th>' +
+      '<th class="bg-head">PEAK LIFETIME (KM)</th>' +
+      '<th class="bg-head">RATA-RATA KM</th>' +
+      '<th class="bg-head">TOTAL KM BAN</th>' +
     '</tr>' +
-    '<tr><td colspan="16" class="no-bdr"></td></tr>' +
-    '<tr>' +
-      '<th rowspan="2" class="bg-head">NO</th>' +
-      '<th rowspan="2" class="bg-head">SITE</th>' +
-      '<th colspan="5" class="bg-teal">IDENTITAS BAN &amp; UNIT</th>' +
-      '<th colspan="4" class="bg-head">RIWAYAT PASANG &amp; LEPAS</th>' +
-      '<th colspan="2" class="bg-blue">TOTAL PEMAKAIAN</th>' +
-      '<th colspan="3" class="bg-head">STATUS &amp; REMARKS</th>' +
-    '</tr>' +
-    '<tr>' +
-      '<th class="bg-teal">SN BAN</th>' +
-      '<th class="bg-teal">MERK</th>' +
-      '<th class="bg-teal">UKURAN</th>' +
-      '<th class="bg-teal">NO. UNIT</th>' +
-      '<th class="bg-teal">POSISI</th>' +
-      '<th class="bg-head">TGL PASANG</th>' +
-      '<th class="bg-head">KM PASANG</th>' +
-      '<th class="bg-head">TGL LEPAS</th>' +
-      '<th class="bg-head">KM LEPAS</th>' +
-      '<th class="bg-blue">TOTAL HARI</th>' +
-      '<th class="bg-blue">TOTAL KM</th>' +
-      '<th class="bg-head">STATUS AKHIR</th>' +
-      '<th class="bg-head">KET. LEPAS</th>' +
-      '<th class="bg-head">REMARKS</th>' +
-    '</tr>' +
-    rows +
-    '<tr><td colspan="16" class="no-bdr"></td></tr>' +
-  '</table>' +
-  '<table>' + tabelRusak + '</table>';
+    rowsUnit +
+  '</table>';
 
-  exportExcelStyled('Laporan_Umur_Tyre_' + siteNama + '.xls', html);
+  exportExcelStyled('Analisa_Merk_Unit_' + siteNama + '.xls', html);
 }
 
 function editData(idx){
